@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_code }} - {{ error_message }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="error-page text-center">
+            <div class="error-icon mb-4">
+                {% if error_code == 404 %}
+                    <i class="fas fa-search fa-5x text-warning"></i>
+                {% elif error_code == 500 %}
+                    <i class="fas fa-exclamation-triangle fa-5x text-danger"></i>
+                {% elif error_code == 403 %}
+                    <i class="fas fa-lock fa-5x text-danger"></i>
+                {% else %}
+                    <i class="fas fa-exclamation-circle fa-5x text-muted"></i>
+                {% endif %}
+            </div>
+            
+            <h1 class="error-code display-1 fw-bold">{{ error_code }}</h1>
+            <h2 class="error-title mb-3">{{ error_message }}</h2>
+            
+            <div class="error-description mb-4">
+                {% if error_code == 404 %}
+                    <p class="text-muted">The page you're looking for doesn't exist or has been moved.</p>
+                {% elif error_code == 500 %}
+                    <p class="text-muted">Something went wrong on our end. Our team has been notified.</p>
+                {% elif error_code == 403 %}
+                    <p class="text-muted">You don't have permission to access this resource.</p>
+                {% else %}
+                    <p class="text-muted">{{ error_description or "An unexpected error occurred." }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-home me-2"></i>Go Home
+                </a>
+                <button class="btn btn-outline-secondary btn-lg" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left me-2"></i>Go Back
+                </button>
+            </div>
+            
+            <!-- Helpful links -->
+            <div class="helpful-links mt-5">
+                <h5>Maybe these can help:</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <a href="/job_search" class="help-link">
+                            <i class="fas fa-search me-2"></i>
+                            Search for Jobs
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/resume_analysis" class="help-link">
+                            <i class="fas fa-file-alt me-2"></i>
+                            Analyze Resume
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/interview_prep" class="help-link">
+                            <i class="fas fa-microphone me-2"></i>
+                            Interview Prep
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/career_chat" class="help-link">
+                            <i class="fas fa-comments me-2"></i>
+                            Career Chat
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contact support -->
+            <div class="contact-support mt-5">
+                <p class="text-muted">Still need help?</p>
+                <button class="btn btn-outline-info" onclick="reportError()">
+                    <i class="fas fa-bug me-2"></i>Report This Error
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Error Report Modal -->
+<div class="modal fade" id="errorReportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-bug me-2"></i>Report Error
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="errorReportForm">
+                    <div class="mb-3">
+                        <label class="form-label">Your Email (Optional)</label>
+                        <input type="email" class="form-control" id="reporterEmail" 
+                               placeholder="your@email.com">
+                        <div class="form-text">We'll contact you if we need more information.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">What were you trying to do?</label>
+                        <textarea class="form-control" id="errorDescription" rows="3" 
+                                  placeholder="Describe what you were trying to do when this error occurred..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Additional Details</label>
+                        <textarea class="form-control" id="additionalDetails" rows="2" 
+                                  placeholder="Any additional information that might help us fix this issue..."></textarea>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeTechnicalDetails" checked>
+                        <label class="form-check-label" for="includeTechnicalDetails">
+                            Include technical details to help diagnose the issue
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitErrorReport()">
+                    <i class="fas fa-paper-plane me-2"></i>Send Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function reportError() {
+    $('#errorReportModal').modal('show');
+}
+
+function submitErrorReport() {
+    const reportData = {
+        error_code: {{ error_code }},
+        error_message: '{{ error_message }}',
+        url: window.location.href,
+        user_agent: navigator.userAgent,
+        timestamp: new Date().toISOString(),
+        reporter_email: $('#reporterEmail').val(),
+        description: $('#errorDescription').val(),
+        additional_details: $('#additionalDetails').val(),
+        include_technical: $('#includeTechnicalDetails').is(':checked')
+    };
+    
+    if (!reportData.description.trim()) {
+        showToast('Warning', 'Please describe what you were trying to do.', 'warning');
+        return;
+    }
+    
+    showLoading('Sending error report...');
+    
+    $.ajax({
+        url: '/api/report_error',
+        type: 'POST',
+        data: JSON.stringify(reportData),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                showToast('Success', 'Error report sent successfully! Thank you for helping us improve.', 'success');
+                $('#errorReportModal').modal('hide');
+                $('#errorReportForm')[0].reset();
+            } else {
+                showToast('Error', data.error || 'Failed to send error report.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to send error report. Please try again.', 'error');
+        }
+    });
+}
+
+// Add some animation to the error page
+$(document).ready(function() {
+    $('.error-page').addClass('fade-in');
+    
+    // Auto-focus on the description field when modal opens
+    $('#errorReportModal').on('shown.bs.modal', function() {
+        $('#errorDescription').focus();
+    });
+});
+</script>
+{% endblock %}

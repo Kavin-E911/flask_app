@@ -1,0 +1,630 @@
+{% extends "base.html" %}
+
+{% block title %}ATS Resume Analysis & PDF Optimization{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-file-pdf me-2"></i>
+                        Professional ATS Resume Analysis & PDF Optimization
+                    </h3>
+                    <p class="mb-0 mt-2">Upload your PDF resume for professional ATS analysis and optimization to achieve 90+ scores</p>
+                </div>
+                
+                <div class="card-body">
+                    <!-- PDF Upload Section -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="upload-area border-2 border-dashed p-4 text-center" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                <h5>Upload Your Resume (PDF Only)</h5>
+                                <p class="text-muted">Drag and drop your PDF resume here or click to browse</p>
+                                <input type="file" id="resumePdfFile" accept=".pdf" class="form-control d-none">
+                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('resumePdfFile').click()">
+                                    <i class="fas fa-folder-open me-2"></i>Choose PDF File
+                                </button>
+                                <div class="mt-2">
+                                    <small class="text-muted">Maximum file size: 5MB • PDF format only</small>
+                                </div>
+                            </div>
+                            
+                            <!-- File Info Display -->
+                            <div id="fileInfo" class="mt-3 d-none">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-file-pdf me-2"></i>
+                                    <span id="fileName"></span>
+                                    <span class="badge bg-secondary ms-2" id="fileSize"></span>
+                                    <button type="button" class="btn-close float-end" onclick="clearFile()"></button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-rocket me-2"></i>
+                                        What You'll Get
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li><i class="fas fa-check text-success me-2"></i>Professional ATS Score (0-100)</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>Job Description Matching</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>Keyword Optimization</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>90+ Score Optimization</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>Optimized PDF Download</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analysis Options -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card border-primary">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-tachometer-alt me-2"></i>
+                                        Quick ATS Check (3 seconds)
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>Fast compatibility check with basic ATS scoring</p>
+                                    <button type="button" class="btn btn-primary" id="quickCheckBtn" disabled>
+                                        <i class="fas fa-bolt me-2"></i>Quick Check
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card border-success">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-microscope me-2"></i>
+                                        Comprehensive Analysis
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="jobDescription" class="form-label">Job Description (Optional)</label>
+                                        <textarea class="form-control" id="jobDescription" rows="3" 
+                                                placeholder="Paste the job description for better matching analysis..."></textarea>
+                                    </div>
+                                    <button type="button" class="btn btn-success" id="fullAnalysisBtn" disabled>
+                                        <i class="fas fa-search me-2"></i>Full Analysis
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Optimization Section -->
+                    <div class="row mb-4 d-none" id="optimizationSection">
+                        <div class="col-12">
+                            <div class="card border-warning">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-magic me-2"></i>
+                                        Resume Optimization (90+ Score Target)
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="userName" class="form-label">Full Name</label>
+                                                <input type="text" class="form-control" id="userName" placeholder="Your Full Name">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="userEmail" class="form-label">Email</label>
+                                                <input type="email" class="form-control" id="userEmail" placeholder="your.email@example.com">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="userPhone" class="form-label">Phone</label>
+                                                <input type="text" class="form-control" id="userPhone" placeholder="(555) 123-4567">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="userLocation" class="form-label">Location</label>
+                                                <input type="text" class="form-control" id="userLocation" placeholder="City, State">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="targetRole" class="form-label">Target Role</label>
+                                                <select class="form-select" id="targetRole">
+                                                    <option value="software_engineer">Software Engineer</option>
+                                                    <option value="data_scientist">Data Scientist</option>
+                                                    <option value="product_manager">Product Manager</option>
+                                                    <option value="marketing_manager">Marketing Manager</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="experienceYears" class="form-label">Years of Experience</label>
+                                                <input type="number" class="form-control" id="experienceYears" value="5" min="0" max="30">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-warning btn-lg" id="optimizeBtn" disabled>
+                                        <i class="fas fa-rocket me-2"></i>Generate Optimized PDF Resume (90+ Score)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Results Section -->
+                    <div id="resultsSection" class="d-none">
+                        <!-- Results will be dynamically loaded here -->
+                    </div>
+                    
+                    <!-- Loading Indicator -->
+                    <div id="loadingIndicator" class="text-center d-none">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Processing...</span>
+                        </div>
+                        <p class="mt-2">Analyzing your resume...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PDF Processing JavaScript -->
+<script>
+let uploadedFile = null;
+let analysisResult = null;
+
+// File upload handling
+document.getElementById('resumePdfFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        handleFileUpload(file);
+    }
+});
+
+// Drag and drop handling
+const uploadArea = document.getElementById('uploadArea');
+uploadArea.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    uploadArea.classList.add('border-primary');
+});
+
+uploadArea.addEventListener('dragleave', function(e) {
+    e.preventDefault();
+    uploadArea.classList.remove('border-primary');
+});
+
+uploadArea.addEventListener('drop', function(e) {
+    e.preventDefault();
+    uploadArea.classList.remove('border-primary');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type === 'application/pdf') {
+        document.getElementById('resumePdfFile').files = e.dataTransfer.files;
+        handleFileUpload(file);
+    } else {
+        showAlert('Please upload a PDF file only.', 'warning');
+    }
+});
+
+function handleFileUpload(file) {
+    if (file.type !== 'application/pdf') {
+        showAlert('Please upload a PDF file only.', 'error');
+        return;
+    }
+    
+    if (file.size > 5 * 1024 * 1024) {
+        showAlert('File size must be less than 5MB.', 'error');
+        return;
+    }
+    
+    uploadedFile = file;
+    
+    // Show file info
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileSize').textContent = formatFileSize(file.size);
+    document.getElementById('fileInfo').classList.remove('d-none');
+    
+    // Enable buttons
+    document.getElementById('quickCheckBtn').disabled = false;
+    document.getElementById('fullAnalysisBtn').disabled = false;
+    
+    showAlert('PDF uploaded successfully! You can now analyze your resume.', 'success');
+}
+
+function clearFile() {
+    uploadedFile = null;
+    document.getElementById('resumePdfFile').value = '';
+    document.getElementById('fileInfo').classList.add('d-none');
+    document.getElementById('quickCheckBtn').disabled = true;
+    document.getElementById('fullAnalysisBtn').disabled = true;
+    document.getElementById('optimizationSection').classList.add('d-none');
+    document.getElementById('resultsSection').classList.add('d-none');
+}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// Quick check
+document.getElementById('quickCheckBtn').addEventListener('click', function() {
+    performAnalysis('quick');
+});
+
+// Full analysis
+document.getElementById('fullAnalysisBtn').addEventListener('click', function() {
+    performAnalysis('full');
+});
+
+// Optimize resume
+document.getElementById('optimizeBtn').addEventListener('click', function() {
+    optimizeResume();
+});
+
+function performAnalysis(type) {
+    if (!uploadedFile) {
+        showAlert('Please upload a PDF file first.', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('resume_pdf', uploadedFile);
+    formData.append('analysis_type', type);
+    
+    if (type === 'full') {
+        const jobDescription = document.getElementById('jobDescription').value;
+        if (jobDescription) {
+            formData.append('job_description', jobDescription);
+        }
+    }
+    
+    showLoading(true);
+    
+    fetch('/api/analyze_pdf_resume', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        showLoading(false);
+        if (data.success) {
+            analysisResult = data;
+            displayResults(data, type);
+            
+            // Show optimization section if score < 90
+            if (data.requires_optimization) {
+                document.getElementById('optimizationSection').classList.remove('d-none');
+                document.getElementById('optimizeBtn').disabled = false;
+            }
+        } else {
+            showAlert('Analysis failed: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showLoading(false);
+        showAlert('Error: ' + error.message, 'error');
+    });
+}
+
+function optimizeResume() {
+    if (!uploadedFile) {
+        showAlert('Please upload a PDF file first.', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('resume_pdf', uploadedFile);
+    formData.append('name', document.getElementById('userName').value || 'Your Name');
+    formData.append('email', document.getElementById('userEmail').value || 'your.email@example.com');
+    formData.append('phone', document.getElementById('userPhone').value || '(555) 123-4567');
+    formData.append('location', document.getElementById('userLocation').value || 'City, State');
+    formData.append('target_role', document.getElementById('targetRole').value);
+    formData.append('experience_years', document.getElementById('experienceYears').value);
+    
+    const jobDescription = document.getElementById('jobDescription').value;
+    if (jobDescription) {
+        formData.append('job_description', jobDescription);
+    }
+    
+    showLoading(true, 'Generating optimized PDF resume...');
+    
+    fetch('/api/optimize_pdf_resume', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        showLoading(false);
+        if (data.success) {
+            displayOptimizationResults(data);
+        } else {
+            showAlert('Optimization failed: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showLoading(false);
+        showAlert('Error: ' + error.message, 'error');
+    });
+}
+
+function displayResults(data, type) {
+    const result = data.analysis_result;
+    const score = type === 'quick' ? result.score : result.ats_score;
+    
+    let resultsHtml = `
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>
+                    ${type === 'quick' ? 'Quick ATS Check' : 'Comprehensive Analysis'} Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="score-circle ${getScoreClass(score)}">
+                                <span class="score-text">${score}</span>
+                                <small>/100</small>
+                            </div>
+                            <p class="mt-2 mb-0"><strong>ATS Score</strong></p>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>PDF Information</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Pages:</strong> ${data.pdf_metadata.page_count}</li>
+                                    <li><strong>Words:</strong> ${data.pdf_metadata.word_count}</li>
+                                    <li><strong>Characters:</strong> ${data.pdf_metadata.character_count}</li>
+                                </ul>
+                            </div>
+    `;
+    
+    if (type === 'full' && result.job_match_analysis) {
+        resultsHtml += `
+                            <div class="col-md-6">
+                                <h6>Job Match Analysis</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Match:</strong> ${result.job_match_analysis.match_percentage}%</li>
+                                    <li><strong>Matched Keywords:</strong> ${result.job_match_analysis.matched_requirements.length}</li>
+                                    <li><strong>Missing Keywords:</strong> ${result.job_match_analysis.missing_requirements.length}</li>
+                                </ul>
+                            </div>
+        `;
+    }
+    
+    resultsHtml += `
+                        </div>
+                    </div>
+                </div>
+    `;
+    
+    // Add recommendations
+    if (result.recommendations) {
+        const recommendations = type === 'quick' ? result.recommendations : result.recommendations.high_priority;
+        if (recommendations && recommendations.length > 0) {
+            resultsHtml += `
+                <hr>
+                <h6>Key Recommendations</h6>
+                <ul class="list-group list-group-flush">
+            `;
+            recommendations.slice(0, 5).forEach(rec => {
+                resultsHtml += `<li class="list-group-item"><i class="fas fa-arrow-right text-primary me-2"></i>${rec}</li>`;
+            });
+            resultsHtml += `</ul>`;
+        }
+    }
+    
+    if (score < 90) {
+        resultsHtml += `
+            <div class="alert alert-warning mt-3">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Score below 90!</strong> Use the optimization feature below to generate a high-scoring PDF resume.
+            </div>
+        `;
+    } else {
+        resultsHtml += `
+            <div class="alert alert-success mt-3">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>Excellent ATS score!</strong> Your resume is well-optimized for ATS systems.
+            </div>
+        `;
+    }
+    
+    resultsHtml += `
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('resultsSection').innerHTML = resultsHtml;
+    document.getElementById('resultsSection').classList.remove('d-none');
+}
+
+function displayOptimizationResults(data) {
+    const resultsHtml = `
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-rocket me-2"></i>
+                    PDF Resume Optimization Complete
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="score-improvement">
+                            <div class="score-circle score-before">
+                                <span class="score-text">${data.original_score}</span>
+                                <small>/100</small>
+                            </div>
+                            <p><strong>Original Score</strong></p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="improvement-arrow">
+                            <i class="fas fa-arrow-right fa-3x text-success"></i>
+                            <p class="mt-2"><strong>+${data.score_improvement} points</strong></p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="score-improvement">
+                            <div class="score-circle ${getScoreClass(data.optimized_score)}">
+                                <span class="score-text">${data.optimized_score}</span>
+                                <small>/100</small>
+                            </div>
+                            <p><strong>Optimized Score</strong></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Optimization Details</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i><strong>Target Achieved:</strong> ${data.target_achieved ? 'Yes (90+)' : 'Needs refinement'}</li>
+                            <li><i class="fas fa-check text-success me-2"></i><strong>Keywords Integrated:</strong> ${data.optimization_details.keywords_integrated}</li>
+                            <li><i class="fas fa-check text-success me-2"></i><strong>Template Type:</strong> ${data.optimization_details.template_type.replace('_', ' ').toUpperCase()}</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Download Your Optimized PDF Resume</h6>
+                        <a href="/api/download_optimized_pdf/${data.pdf_filename}" 
+                           class="btn btn-success btn-lg" target="_blank">
+                            <i class="fas fa-download me-2"></i>Download Optimized PDF
+                        </a>
+                        <p class="mt-2 text-muted">
+                            <small>File: ${data.pdf_filename}</small>
+                        </p>
+                    </div>
+                </div>
+                
+                ${data.target_achieved ? 
+                    '<div class="alert alert-success mt-3"><i class="fas fa-trophy me-2"></i><strong>Congratulations!</strong> Your optimized PDF resume achieved 90+ ATS score and is ready for job applications.</div>' :
+                    '<div class="alert alert-info mt-3"><i class="fas fa-info-circle me-2"></i><strong>Good progress!</strong> Your PDF resume has been significantly improved. Consider fine-tuning based on specific job requirements.</div>'
+                }
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('resultsSection').innerHTML = resultsHtml;
+    document.getElementById('resultsSection').classList.remove('d-none');
+}
+
+function getScoreClass(score) {
+    if (score >= 90) return 'score-excellent';
+    if (score >= 80) return 'score-good';
+    if (score >= 60) return 'score-fair';
+    return 'score-poor';
+}
+
+function showLoading(show, message = 'Processing...') {
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    if (show) {
+        loadingIndicator.querySelector('p').textContent = message;
+        loadingIndicator.classList.remove('d-none');
+    } else {
+        loadingIndicator.classList.add('d-none');
+    }
+}
+
+function showAlert(message, type) {
+    const alertClass = type === 'error' ? 'alert-danger' : 
+                     type === 'warning' ? 'alert-warning' : 
+                     type === 'success' ? 'alert-success' : 'alert-info';
+    
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    // Insert at the top of the card body
+    const cardBody = document.querySelector('.card-body');
+    cardBody.insertAdjacentHTML('afterbegin', alertHtml);
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        const alert = cardBody.querySelector('.alert');
+        if (alert) {
+            alert.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+.upload-area {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.upload-area:hover {
+    background-color: #f8f9fa;
+}
+
+.score-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin: 0 auto;
+}
+
+.score-excellent {
+    background-color: #28a745;
+    color: white;
+}
+
+.score-good {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.score-fair {
+    background-color: #ffc107;
+    color: black;
+}
+
+.score-poor {
+    background-color: #dc3545;
+    color: white;
+}
+
+.score-before {
+    background-color: #6c757d;
+    color: white;
+}
+
+.score-text {
+    font-size: 1.5rem;
+}
+
+.improvement-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+</style>
+
+{% endblock %}

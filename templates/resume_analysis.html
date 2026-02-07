@@ -1,0 +1,466 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Page Header -->
+        <div class="page-header mb-4">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1 class="page-title">
+                        <i class="fas fa-chart-line me-3 text-success"></i>
+                        Professional ATS Resume Analysis
+                    </h1>
+                    <p class="text-muted">
+                        🎯 Get your ATS (Applicant Tracking System) score and professional optimization recommendations
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick ATS Check -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>
+                    Quick ATS Compatibility Check
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-file-text me-1 text-info"></i>
+                            Paste Your Resume Text
+                        </label>
+                        <textarea class="form-control" id="quickResumeText" rows="6" 
+                                  placeholder="Paste your resume text here for a quick ATS compatibility check..."></textarea>
+                        <div class="form-text">Get instant feedback on ATS compatibility in under 1 second</div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="button" class="btn btn-info btn-lg" id="quickATSCheck">
+                                <i class="fas fa-lightning-bolt me-2"></i>Quick Check
+                            </button>
+                        </div>
+                        <div id="quickResults" class="mt-3" style="display: none;">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Quick ATS Score</h6>
+                                    <div class="display-4 text-center" id="quickScore">--</div>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" id="quickProgressBar" style="width: 0%"></div>
+                                    </div>
+                                    <div id="quickRecommendations"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-info-circle me-2 text-success"></i>
+                                Resume Summary
+                            </h5>
+                            <div id="resumeSummary"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Analysis -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-brain me-2 text-primary"></i>
+                                AI Analysis
+                            </h5>
+                            <div id="aiAnalysis"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Tabs -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <ul class="nav nav-tabs" id="analysisNav" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="comprehensive-tab" data-bs-toggle="tab" data-bs-target="#comprehensive" type="button" role="tab">
+                                        <i class="fas fa-chart-line me-2"></i>Comprehensive Analysis
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="technical-tab" data-bs-toggle="tab" data-bs-target="#technical" type="button" role="tab">
+                                        <i class="fas fa-code me-2"></i>Technical Skills
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="career-tab" data-bs-toggle="tab" data-bs-target="#career" type="button" role="tab">
+                                        <i class="fas fa-route me-2"></i>Career Strategy
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="quickwins-tab" data-bs-toggle="tab" data-bs-target="#quickwins" type="button" role="tab">
+                                        <i class="fas fa-bolt me-2"></i>Quick Wins
+                                    </button>
+                                </li>
+                            </ul>
+                            <div class="tab-content mt-3" id="analysisTabContent">
+                                <div class="tab-pane fade show active" id="comprehensive" role="tabpanel">
+                                    <div id="comprehensiveAnalysis"></div>
+                                </div>
+                                <div class="tab-pane fade" id="technical" role="tabpanel">
+                                    <div id="technicalAnalysis"></div>
+                                </div>
+                                <div class="tab-pane fade" id="career" role="tabpanel">
+                                    <div id="careerAnalysis"></div>
+                                </div>
+                                <div class="tab-pane fade" id="quickwins" role="tabpanel">
+                                    <div id="quickWinsAnalysis"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-cogs me-2"></i>
+                                Next Steps
+                            </h5>
+                            <div class="d-flex gap-3 flex-wrap">
+                                <a href="{{ url_for('job_search') }}" class="btn btn-primary">
+                                    <i class="fas fa-search me-2"></i>Search Jobs
+                                </a>
+                                <a href="{{ url_for('interview_prep') }}" class="btn btn-success">
+                                    <i class="fas fa-microphone me-2"></i>Prepare Interview
+                                </a>
+                                <a href="{{ url_for('career_chat') }}" class="btn btn-info">
+                                    <i class="fas fa-comments me-2"></i>Ask AI Assistant
+                                </a>
+                                <button class="btn btn-warning" onclick="downloadAnalysis()">
+                                    <i class="fas fa-download me-2"></i>Download Analysis
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // File upload handlers
+    $('#resumeFile').change(function(e) {
+        console.log('File input changed'); // Debug log
+        const file = e.target.files[0];
+        if (file) {
+            console.log('File selected:', file.name); // Debug log
+            uploadResume(file);
+        }
+    });
+    
+    // Drag and drop handlers
+    const uploadZone = document.getElementById('uploadZone');
+    
+    uploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        uploadZone.classList.add('dragover');
+    });
+    
+    uploadZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        uploadZone.classList.remove('dragover');
+    });
+    
+    uploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        uploadZone.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            console.log('File dropped:', files[0].name); // Debug log
+            uploadResume(files[0]);
+        }
+    });
+    
+    // Add click handler for the upload zone
+    uploadZone.addEventListener('click', function(e) {
+        if (e.target.tagName !== 'BUTTON') {
+            document.getElementById('resumeFile').click();
+        }
+    });
+});
+
+function uploadResume(file) {
+    console.log('Starting upload for file:', file.name); // Debug log
+    
+    // Show file name
+    const fileName = document.createElement('div');
+    fileName.className = 'mt-3 text-center';
+    fileName.innerHTML = `<strong>Selected file:</strong> ${file.name}`;
+    document.querySelector('.upload-content').appendChild(fileName);
+    
+    // Validate file type
+    const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+    if (!allowedTypes.includes(file.type)) {
+        showToast('Error', 'Please upload a PDF, DOCX, or TXT file.', 'error');
+        fileName.remove();
+        return;
+    }
+    
+    // Validate file size (16MB)
+    if (file.size > 16 * 1024 * 1024) {
+        showToast('Error', 'File size must be less than 16MB.', 'error');
+        fileName.remove();
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('resume', file);
+    
+    // Show loading state
+    showLoading();
+    
+    // Update upload zone to show uploading
+    const uploadZone = document.getElementById('uploadZone');
+    uploadZone.classList.add('uploading');
+    uploadZone.innerHTML = `
+        <div class="upload-content text-center">
+            <div class="spinner-border text-primary mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Uploading and analyzing...</h5>
+            <p class="text-muted">Please wait while we process your resume</p>
+        </div>
+    `;
+    
+    $.ajax({
+        url: '/api/upload_resume',
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(data) {
+            hideLoading();
+            uploadZone.classList.remove('uploading');
+            
+            if (data.success) {
+                showToast('Success', 'Resume uploaded and analyzed successfully!', 'success');
+                displayAnalysisResults(data);
+            } else {
+                showToast('Error', data.error || 'Failed to upload resume.', 'error');
+                resetUploadZone();
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            uploadZone.classList.remove('uploading');
+            
+            let errorMessage = 'Failed to upload resume. Please try again.';
+            if (xhr.responseJSON && xhr.responseJSON.error) {
+                errorMessage = xhr.responseJSON.error;
+            }
+            
+            showToast('Error', errorMessage, 'error');
+            resetUploadZone();
+            console.error('Upload error:', error, xhr.responseText);
+        }
+    });
+}
+
+function resetUploadZone() {
+    const uploadZone = document.getElementById('uploadZone');
+    uploadZone.innerHTML = `
+        <div class="upload-content text-center">
+            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+            <h5>Drag & Drop your resume here</h5>
+            <p class="text-muted">or click anywhere to browse files</p>
+            <p class="text-muted small">Supported formats: PDF, DOCX, TXT (Max 16MB)</p>
+            <input type="file" id="resumeFile" class="d-none" accept=".pdf,.docx,.txt">
+            <button class="btn btn-primary" type="button" onclick="event.stopPropagation(); document.getElementById('resumeFile').click()">
+                <i class="fas fa-folder-open me-2"></i>Choose File
+            </button>
+        </div>
+    `;
+    
+    // Re-attach event listeners
+    $('#resumeFile').change(function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            uploadResume(file);
+        }
+    });
+}
+
+function displayAnalysisResults(data) {
+    const resumeData = data.resume_data;
+    const analysis = data.analysis;
+    
+    // Display resume summary
+    displayResumeSummary(resumeData);
+    
+    // Display AI analysis
+    if (analysis) {
+        displayAIAnalysis(analysis);
+    }
+    
+    // Show results section
+    $('#analysisResults').show();
+    
+    // Scroll to results
+    $('html, body').animate({
+        scrollTop: $('#analysisResults').offset().top - 100
+    }, 500);
+}
+
+function displayResumeSummary(resumeData) {
+    let html = '<div class="row">';
+    
+    // Contact Information
+    if (resumeData.contact_info) {
+        html += '<div class="col-md-6 mb-3">';
+        html += '<h6><i class="fas fa-address-card me-2"></i>Contact Information</h6>';
+        html += '<ul class="list-unstyled">';
+        if (resumeData.contact_info.name) html += `<li><strong>Name:</strong> ${resumeData.contact_info.name}</li>`;
+        if (resumeData.contact_info.email) html += `<li><strong>Email:</strong> ${resumeData.contact_info.email}</li>`;
+        if (resumeData.contact_info.phone) html += `<li><strong>Phone:</strong> ${resumeData.contact_info.phone}</li>`;
+        if (resumeData.contact_info.location) html += `<li><strong>Location:</strong> ${resumeData.contact_info.location}</li>`;
+        html += '</ul>';
+        html += '</div>';
+    }
+    
+    // Skills
+    if (resumeData.skills && resumeData.skills.length > 0) {
+        html += '<div class="col-md-6 mb-3">';
+        html += '<h6><i class="fas fa-cogs me-2"></i>Skills</h6>';
+        html += '<div class="skills-container">';
+        resumeData.skills.forEach(skill => {
+            html += `<span class="badge bg-primary me-1 mb-1">${skill}</span>`;
+        });
+        html += '</div>';
+        html += '</div>';
+    }
+    
+    html += '</div>';
+    
+    // Experience Summary
+    if (resumeData.experience) {
+        html += '<div class="row mt-3">';
+        html += '<div class="col-12">';
+        html += '<h6><i class="fas fa-briefcase me-2"></i>Experience Summary</h6>';
+        html += `<p class="text-muted">${resumeData.experience.substring(0, 500)}${resumeData.experience.length > 500 ? '...' : ''}</p>`;
+        html += '</div>';
+        html += '</div>';
+    }
+    
+    $('#resumeSummary').html(html);
+}
+
+function displayAIAnalysis(analysis) {
+    // Display analysis summary
+    if (analysis.analysis_summary) {
+        $('#aiAnalysis').html(`
+            <div class="alert alert-info">
+                <h6><i class="fas fa-lightbulb me-2"></i>Analysis Summary</h6>
+                <pre style="white-space: pre-wrap;">${analysis.analysis_summary}</pre>
+            </div>
+        `);
+    }
+    
+    // Display detailed analyses
+    const multiModelAnalysis = analysis.multi_model_analysis;
+    
+    if (multiModelAnalysis.comprehensive && multiModelAnalysis.comprehensive.content) {
+        $('#comprehensiveAnalysis').html(`
+            <div class="analysis-content">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6><i class="fas fa-chart-line me-2"></i>Comprehensive Analysis</h6>
+                    <span class="badge bg-secondary">${multiModelAnalysis.comprehensive.model_used}</span>
+                </div>
+                <pre style="white-space: pre-wrap;">${multiModelAnalysis.comprehensive.content}</pre>
+            </div>
+        `);
+    }
+    
+    if (multiModelAnalysis.technical_deep_dive && multiModelAnalysis.technical_deep_dive.content) {
+        $('#technicalAnalysis').html(`
+            <div class="analysis-content">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6><i class="fas fa-code me-2"></i>Technical Skills Analysis</h6>
+                    <span class="badge bg-secondary">${multiModelAnalysis.technical_deep_dive.model_used}</span>
+                </div>
+                <pre style="white-space: pre-wrap;">${multiModelAnalysis.technical_deep_dive.content}</pre>
+            </div>
+        `);
+    }
+    
+    if (multiModelAnalysis.career_strategy && multiModelAnalysis.career_strategy.content) {
+        $('#careerAnalysis').html(`
+            <div class="analysis-content">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6><i class="fas fa-route me-2"></i>Career Strategy</h6>
+                    <span class="badge bg-secondary">${multiModelAnalysis.career_strategy.model_used}</span>
+                </div>
+                <pre style="white-space: pre-wrap;">${multiModelAnalysis.career_strategy.content}</pre>
+            </div>
+        `);
+    }
+    
+    if (multiModelAnalysis.quick_wins && multiModelAnalysis.quick_wins.content) {
+        $('#quickWinsAnalysis').html(`
+            <div class="analysis-content">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6><i class="fas fa-bolt me-2"></i>Quick Wins</h6>
+                    <span class="badge bg-secondary">${multiModelAnalysis.quick_wins.model_used}</span>
+                </div>
+                <pre style="white-space: pre-wrap;">${multiModelAnalysis.quick_wins.content}</pre>
+            </div>
+        `);
+    }
+}
+
+function downloadAnalysis() {
+    // Create a simple text download of the analysis
+    const analysisText = $('#aiAnalysis').text() + '\n\n' + 
+                        $('#comprehensiveAnalysis').text() + '\n\n' +
+                        $('#technicalAnalysis').text() + '\n\n' +
+                        $('#careerAnalysis').text() + '\n\n' +
+                        $('#quickWinsAnalysis').text();
+    
+    const blob = new Blob([analysisText], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'resume_analysis.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    showToast('Success', 'Analysis downloaded successfully!', 'success');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,904 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Page Header -->
+        <div class="page-header mb-4">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1 class="page-title">
+                        <i class="fas fa-microphone me-3 text-primary"></i>
+                        AI Interview Preparation
+                    </h1>
+                    <p class="text-muted">
+                        🤖 Generate AI-powered interview questions tailored to your role and experience
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interview Setup -->
+        <div class="interview-setup mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>
+                        Interview Setup
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="interviewSetupForm">
+                        <div class="row">
+                            <div class="col-lg-6 col-md-12 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-briefcase me-1 text-primary"></i>
+                                    Job Title *
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="jobTitle" 
+                                       placeholder="e.g., Software Engineer, Data Scientist, Marketing Manager"
+                                       required>
+                                <div class="form-text">Enter the position you're interviewing for</div>
+                            </div>
+                            <div class="col-lg-6 col-md-12 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-building me-1 text-primary"></i>
+                                    Company
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="company" 
+                                       placeholder="e.g., Google, Microsoft, Startup Inc">
+                                <div class="form-text">Company name (optional but recommended)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-tags me-1 text-success"></i>
+                                    Interview Type *
+                                </label>
+                                <select class="form-select form-select-lg" id="interviewType" required>
+                                    <option value="">Select Interview Type</option>
+                                    <option value="general">🎯 General Interview</option>
+                                    <option value="technical">⚡ Technical Interview</option>
+                                    <option value="behavioral">🧠 Behavioral Interview</option>
+                                    <option value="situational">🤔 Situational Interview</option>
+                                    <option value="system_design">🏗️ System Design</option>
+                                    <option value="coding">💻 Coding Interview</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-4 col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-layer-group me-1 text-info"></i>
+                                    Experience Level *
+                                </label>
+                                <select class="form-select form-select-lg" id="experienceLevel" required>
+                                    <option value="">Select Level</option>
+                                    <option value="entry">🌱 Entry Level (0-2 years)</option>
+                                    <option value="mid">🚀 Mid Level (3-5 years)</option>
+                                    <option value="senior">⭐ Senior Level (6+ years)</option>
+                                    <option value="executive">👑 Executive Level</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-4 col-md-12 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-list-ol me-1 text-warning"></i>
+                                    Number of Questions
+                                </label>
+                                <select class="form-select form-select-lg" id="numQuestions">
+                                    <option value="5">5 Questions</option>
+                                    <option value="10" selected>10 Questions (Recommended)</option>
+                                    <option value="15">15 Questions</option>
+                                    <option value="20">20 Questions</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-chart-line me-1 text-danger"></i>
+                                    Difficulty Level
+                                </label>
+                                <select class="form-select form-select-lg" id="difficultyLevel">
+                                    <option value="easy">😊 Easy</option>
+                                    <option value="medium" selected>😐 Medium (Recommended)</option>
+                                    <option value="hard">😤 Hard</option>
+                                    <option value="mixed">🎲 Mixed Difficulty</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-magic me-1 text-purple"></i>
+                                    AI Model
+                                </label>
+                                <select class="form-select form-select-lg" id="aiModel">
+                                    <option value="gpt-4.1-mini" selected>⚡ GPT-4.1-Mini (Fast & Smart)</option>
+                                    <option value="deepseek-r1-distill-llama-70b">🧠 DeepSeek (Complex Analysis)</option>
+                                    <option value="gpt-4.1-nano">⚡ GPT-4.1-Nano (Quick)</option>
+                                    <option value="llama-3.3-70b">🎨 Llama-3.3 (Creative)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-file-text me-1 text-secondary"></i>
+                                Job Description (Optional)
+                            </label>
+                            <textarea class="form-control" id="jobDescription" rows="4" 
+                                      placeholder="Paste the job description here for more targeted, specific questions tailored to the role requirements..."></textarea>
+                            <div class="form-text">Adding job description helps generate more specific and relevant questions</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                            <button type="submit" class="btn btn-primary btn-lg me-md-2" id="generateQuestions">
+                                <i class="fas fa-magic me-2"></i>Generate AI Questions
+                            </button>
+                            <button type="button" class="btn btn-outline-success btn-lg me-md-2" id="resumeBasedPrep">
+                                <i class="fas fa-file-alt me-2"></i>Resume-Based Prep
+                            </button>
+                            <button type="button" class="btn btn-outline-info btn-lg" id="quickStart">
+                                <i class="fas fa-bolt me-2"></i>Quick Start
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="text-center py-5" style="display: none;">
+            <div class="spinner-border text-primary mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5 class="text-primary">🤖 AI is generating your personalized interview questions...</h5>
+            <p class="text-muted">This may take a few seconds</p>
+        </div>
+
+        <!-- Generated Questions Display -->
+        <div id="questionsResult" style="display: none;">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Generated Interview Questions
+                    </h5>
+                    <div>
+                        <button class="btn btn-outline-light btn-sm me-2" id="downloadPDF">
+                            <i class="fas fa-download me-1"></i>Download PDF
+                        </button>
+                        <button class="btn btn-light btn-sm" id="startPractice">
+                            <i class="fas fa-play me-1"></i>Start Practice
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="questionsContainer"></div>
+                </div>
+            </div>
+        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Experience Level</label>
+                        <select class="form-select" id="experienceLevel">
+                            <option value="entry">Entry Level</option>
+                            <option value="mid">Mid Level</option>
+                            <option value="senior">Senior Level</option>
+                            <option value="executive">Executive Level</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Number of Questions</label>
+                        <select class="form-select" id="numQuestions">
+                            <option value="5">5 Questions</option>
+                            <option value="10" selected>10 Questions</option>
+                            <option value="15">15 Questions</option>
+                            <option value="20">20 Questions</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Difficulty Level</label>
+                        <select class="form-select" id="difficultyLevel">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                            <option value="mixed">Mixed</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Job Description (Optional)</label>
+                    <textarea class="form-control" id="jobDescription" rows="3" 
+                              placeholder="Paste the job description here for more targeted questions..."></textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-lg me-3">
+                            <i class="fas fa-play me-2"></i>Start Interview Practice
+                        </button>
+                        <button type="button" class="btn btn-outline-success" id="resumeBasedPrep">
+                            <i class="fas fa-file-alt me-2"></i>Resume-Based Prep
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Interview Practice Session -->
+        <div id="interviewSession" style="display: none;">
+            <div class="interview-progress mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5>Interview Practice Session</h5>
+                    <div class="progress-info">
+                        <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span>
+                    </div>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: 0%" id="progressBar"></div>
+                </div>
+            </div>
+            
+            <div class="interview-content">
+                <div class="question-card mb-4">
+                    <div class="question-header">
+                        <h6 class="question-type-badge"></h6>
+                        <div class="question-timer">
+                            <i class="fas fa-clock me-2"></i>
+                            <span id="timer">00:00</span>
+                        </div>
+                    </div>
+                    <div class="question-text" id="questionText"></div>
+                </div>
+                
+                <div class="answer-section">
+                    <h6>Your Answer</h6>
+                    <textarea class="form-control mb-3" id="userAnswer" rows="6" 
+                              placeholder="Type your answer here..."></textarea>
+                    
+                    <div class="answer-actions">
+                        <button class="btn btn-primary me-2" id="submitAnswer">
+                            <i class="fas fa-check me-2"></i>Submit Answer
+                        </button>
+                        <button class="btn btn-outline-secondary me-2" id="skipQuestion">
+                            <i class="fas fa-forward me-2"></i>Skip Question
+                        </button>
+                        <button class="btn btn-outline-info" id="getHint">
+                            <i class="fas fa-lightbulb me-2"></i>Get Hint
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interview Results -->
+        <div id="interviewResults" style="display: none;">
+            <div class="results-header mb-4">
+                <h5>
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Interview Results
+                </h5>
+                <div class="overall-score">
+                    <div class="score-circle">
+                        <span id="overallScore">85</span>%
+                    </div>
+                    <div class="score-label">Overall Score</div>
+                </div>
+            </div>
+            
+            <div class="results-summary mb-4">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-value" id="questionsAnswered">8</div>
+                            <div class="stat-label">Questions Answered</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-value" id="averageTime">2:30</div>
+                            <div class="stat-label">Average Time</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-value" id="strongAreas">5</div>
+                            <div class="stat-label">Strong Areas</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-value" id="improvementAreas">3</div>
+                            <div class="stat-label">Areas to Improve</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detailed-results">
+                <ul class="nav nav-tabs" id="resultsTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="feedback-tab" data-bs-toggle="tab" data-bs-target="#feedback" type="button" role="tab">
+                            <i class="fas fa-comments me-2"></i>Feedback
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="questions-tab" data-bs-toggle="tab" data-bs-target="#questions" type="button" role="tab">
+                            <i class="fas fa-question-circle me-2"></i>Questions & Answers
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="recommendations-tab" data-bs-toggle="tab" data-bs-target="#recommendations" type="button" role="tab">
+                            <i class="fas fa-book me-2"></i>Recommendations
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="resultsTabContent">
+                    <div class="tab-pane fade show active" id="feedback" role="tabpanel">
+                        <div class="feedback-content" id="feedbackContent"></div>
+                    </div>
+                    <div class="tab-pane fade" id="questions" role="tabpanel">
+                        <div class="questions-review" id="questionsReview"></div>
+                    </div>
+                    <div class="tab-pane fade" id="recommendations" role="tabpanel">
+                        <div class="recommendations-content" id="recommendationsContent"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="results-actions mt-4">
+                <button class="btn btn-primary me-2" id="downloadResults">
+                    <i class="fas fa-download me-2"></i>Download Results
+                </button>
+                <button class="btn btn-success me-2" id="practiceAgain">
+                    <i class="fas fa-redo me-2"></i>Practice Again
+                </button>
+                <button class="btn btn-outline-info" id="scheduleFollowup">
+                    <i class="fas fa-calendar me-2"></i>Schedule Follow-up
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Practice Options -->
+        <div class="quick-practice-options mt-5">
+            <h5 class="mb-3">
+                <i class="fas fa-bolt me-2"></i>
+                Quick Practice Options
+            </h5>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="practice-card" data-type="behavioral">
+                        <div class="practice-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h6>Behavioral Questions</h6>
+                        <p>Practice common behavioral interview questions</p>
+                        <button class="btn btn-sm btn-primary">Start Practice</button>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <div class="practice-card" data-type="technical">
+                        <div class="practice-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <h6>Technical Questions</h6>
+                        <p>Practice technical and coding questions</p>
+                        <button class="btn btn-sm btn-primary">Start Practice</button>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <div class="practice-card" data-type="situational">
+                        <div class="practice-icon">
+                            <i class="fas fa-puzzle-piece"></i>
+                        </div>
+                        <h6>Situational Questions</h6>
+                        <p>Practice problem-solving scenarios</p>
+                        <button class="btn btn-sm btn-primary">Start Practice</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Question Hint Modal -->
+<div class="modal fade" id="hintModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-lightbulb me-2"></i>Hint
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="hintContent"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentInterview = null;
+let currentQuestionIndex = 0;
+let interviewTimer = null;
+let questionStartTime = null;
+let interviewResults = [];
+
+$(document).ready(function() {
+    // Initialize interview prep
+    initializeInterviewPrep();
+    
+    // Setup form submission
+    $('#interviewSetupForm').submit(function(e) {
+        e.preventDefault();
+        startInterviewPractice();
+    });
+    
+    // Resume-based preparation
+    $('#resumeBasedPrep').click(function() {
+        startResumeBasedPrep();
+    });
+    
+    // Interview session handlers
+    $('#submitAnswer').click(function() {
+        submitCurrentAnswer();
+    });
+    
+    $('#skipQuestion').click(function() {
+        skipCurrentQuestion();
+    });
+    
+    $('#getHint').click(function() {
+        getQuestionHint();
+    });
+    
+    // Results handlers
+    $('#downloadResults').click(function() {
+        downloadInterviewResults();
+    });
+    
+    $('#practiceAgain').click(function() {
+        resetInterviewSession();
+    });
+    
+    // Quick practice options
+    $('.practice-card').click(function() {
+        const type = $(this).data('type');
+        startQuickPractice(type);
+    });
+    
+    // Check for job context from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const jobId = urlParams.get('job_id');
+    if (jobId) {
+        // Pre-populate with job information
+        loadJobContext(jobId);
+    }
+});
+
+function initializeInterviewPrep() {
+    // Check if there's a resume loaded
+    $.ajax({
+        url: '/api/system_status',
+        type: 'GET',
+        success: function(data) {
+            if (data.success && data.status.resume_loaded) {
+                $('#resumeBasedPrep').prop('disabled', false);
+            } else {
+                $('#resumeBasedPrep').prop('disabled', true)
+                    .attr('title', 'Please upload a resume first');
+            }
+        }
+    });
+}
+
+function startInterviewPractice() {
+    const interviewData = {
+        job_title: $('#jobTitle').val().trim(),
+        company: $('#company').val().trim(),
+        interview_type: $('#interviewType').val(),
+        experience_level: $('#experienceLevel').val(),
+        num_questions: parseInt($('#numQuestions').val()),
+        difficulty_level: $('#difficultyLevel').val(),
+        job_description: $('#jobDescription').val().trim()
+    };
+    
+    if (!interviewData.job_title) {
+        showToast('Warning', 'Please enter a job title.', 'warning');
+        return;
+    }
+    
+    showLoading('Generating interview questions...');
+    
+    $.ajax({
+        url: '/api/generate_interview_questions',
+        type: 'POST',
+        data: JSON.stringify(interviewData),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                currentInterview = data.interview;
+                currentQuestionIndex = 0;
+                interviewResults = [];
+                
+                // Hide setup, show session
+                $('.interview-setup').hide();
+                $('#interviewSession').show();
+                
+                // Start the interview
+                displayCurrentQuestion();
+                startTimer();
+                
+                showToast('Success', 'Interview practice started!', 'success');
+            } else {
+                showToast('Error', data.error || 'Failed to generate questions.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to generate questions. Please try again.', 'error');
+        }
+    });
+}
+
+function startResumeBasedPrep() {
+    showLoading('Generating resume-based interview questions...');
+    
+    $.ajax({
+        url: '/api/generate_interview_questions',
+        type: 'POST',
+        data: JSON.stringify({
+            resume_based: true,
+            num_questions: parseInt($('#numQuestions').val()),
+            difficulty_level: $('#difficultyLevel').val()
+        }),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                currentInterview = data.interview;
+                currentQuestionIndex = 0;
+                interviewResults = [];
+                
+                // Hide setup, show session
+                $('.interview-setup').hide();
+                $('#interviewSession').show();
+                
+                // Start the interview
+                displayCurrentQuestion();
+                startTimer();
+                
+                showToast('Success', 'Resume-based interview practice started!', 'success');
+            } else {
+                showToast('Error', data.error || 'Failed to generate questions.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to generate questions. Please try again.', 'error');
+        }
+    });
+}
+
+function displayCurrentQuestion() {
+    if (!currentInterview || currentQuestionIndex >= currentInterview.questions.length) {
+        finishInterview();
+        return;
+    }
+    
+    const question = currentInterview.questions[currentQuestionIndex];
+    
+    // Update progress
+    $('#currentQuestion').text(currentQuestionIndex + 1);
+    $('#totalQuestions').text(currentInterview.questions.length);
+    
+    const progress = ((currentQuestionIndex + 1) / currentInterview.questions.length) * 100;
+    $('#progressBar').css('width', progress + '%');
+    
+    // Display question
+    $('.question-type-badge').html(`<i class="fas fa-tag me-2"></i>${question.type || 'General'}`);
+    $('#questionText').html(question.question);
+    
+    // Clear previous answer
+    $('#userAnswer').val('');
+    
+    // Reset timer
+    questionStartTime = Date.now();
+    
+    // Focus on answer textarea
+    $('#userAnswer').focus();
+}
+
+function submitCurrentAnswer() {
+    const answer = $('#userAnswer').val().trim();
+    
+    if (!answer) {
+        showToast('Warning', 'Please provide an answer before submitting.', 'warning');
+        return;
+    }
+    
+    const question = currentInterview.questions[currentQuestionIndex];
+    const timeSpent = Math.floor((Date.now() - questionStartTime) / 1000);
+    
+    // Store result
+    interviewResults.push({
+        question: question.question,
+        type: question.type,
+        answer: answer,
+        time_spent: timeSpent,
+        question_index: currentQuestionIndex
+    });
+    
+    // Show loading for feedback
+    showLoading('Analyzing your answer...');
+    
+    // Get feedback for this answer
+    $.ajax({
+        url: '/api/analyze_answer',
+        type: 'POST',
+        data: JSON.stringify({
+            question: question.question,
+            answer: answer,
+            question_type: question.type
+        }),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                interviewResults[interviewResults.length - 1].feedback = data.feedback;
+            }
+            
+            // Move to next question
+            currentQuestionIndex++;
+            displayCurrentQuestion();
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            // Continue even if feedback fails
+            currentQuestionIndex++;
+            displayCurrentQuestion();
+        }
+    });
+}
+
+function skipCurrentQuestion() {
+    const question = currentInterview.questions[currentQuestionIndex];
+    const timeSpent = Math.floor((Date.now() - questionStartTime) / 1000);
+    
+    // Store skipped result
+    interviewResults.push({
+        question: question.question,
+        type: question.type,
+        answer: '[SKIPPED]',
+        time_spent: timeSpent,
+        question_index: currentQuestionIndex,
+        skipped: true
+    });
+    
+    // Move to next question
+    currentQuestionIndex++;
+    displayCurrentQuestion();
+}
+
+function getQuestionHint() {
+    const question = currentInterview.questions[currentQuestionIndex];
+    
+    showLoading('Getting hint...');
+    
+    $.ajax({
+        url: '/api/get_question_hint',
+        type: 'POST',
+        data: JSON.stringify({
+            question: question.question,
+            question_type: question.type
+        }),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                $('#hintContent').html(data.hint);
+                $('#hintModal').modal('show');
+            } else {
+                showToast('Error', data.error || 'Failed to get hint.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to get hint. Please try again.', 'error');
+        }
+    });
+}
+
+function finishInterview() {
+    // Hide session, show results
+    $('#interviewSession').hide();
+    $('#interviewResults').show();
+    
+    // Stop timer
+    if (interviewTimer) {
+        clearInterval(interviewTimer);
+    }
+    
+    // Generate comprehensive results
+    generateInterviewResults();
+}
+
+function generateInterviewResults() {
+    showLoading('Generating comprehensive interview results...');
+    
+    $.ajax({
+        url: '/api/generate_interview_results',
+        type: 'POST',
+        data: JSON.stringify({
+            interview_data: currentInterview,
+            results: interviewResults
+        }),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                displayInterviewResults(data.results);
+                showToast('Success', 'Interview completed!', 'success');
+            } else {
+                showToast('Error', data.error || 'Failed to generate results.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to generate results. Please try again.', 'error');
+        }
+    });
+}
+
+function displayInterviewResults(results) {
+    // Update summary stats
+    $('#overallScore').text(results.overall_score || 85);
+    $('#questionsAnswered').text(interviewResults.filter(r => !r.skipped).length);
+    
+    const avgTime = interviewResults.reduce((sum, r) => sum + r.time_spent, 0) / interviewResults.length;
+    $('#averageTime').text(formatTime(avgTime));
+    
+    $('#strongAreas').text(results.strong_areas?.length || 0);
+    $('#improvementAreas').text(results.improvement_areas?.length || 0);
+    
+    // Display feedback
+    if (results.feedback) {
+        $('#feedbackContent').html(`<pre style="white-space: pre-wrap;">${results.feedback}</pre>`);
+    }
+    
+    // Display questions review
+    let questionsHtml = '';
+    interviewResults.forEach((result, index) => {
+        questionsHtml += `
+            <div class="question-review mb-4">
+                <h6>Question ${index + 1}</h6>
+                <div class="question-text mb-2">${result.question}</div>
+                <div class="answer-section">
+                    <strong>Your Answer:</strong>
+                    <div class="answer-text">${result.skipped ? '<em>Skipped</em>' : result.answer}</div>
+                </div>
+                ${result.feedback ? `
+                <div class="feedback-section mt-2">
+                    <strong>Feedback:</strong>
+                    <div class="feedback-text">${result.feedback}</div>
+                </div>
+                ` : ''}
+                <div class="question-meta">
+                    <small class="text-muted">Time spent: ${formatTime(result.time_spent)}</small>
+                </div>
+            </div>
+        `;
+    });
+    $('#questionsReview').html(questionsHtml);
+    
+    // Display recommendations
+    if (results.recommendations) {
+        $('#recommendationsContent').html(`<pre style="white-space: pre-wrap;">${results.recommendations}</pre>`);
+    }
+}
+
+function startTimer() {
+    let seconds = 0;
+    interviewTimer = setInterval(function() {
+        seconds++;
+        $('#timer').text(formatTime(seconds));
+    }, 1000);
+}
+
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+}
+
+function downloadInterviewResults() {
+    showLoading('Generating PDF report...');
+    
+    $.ajax({
+        url: '/api/download_interview_results',
+        type: 'POST',
+        data: JSON.stringify({
+            interview_data: currentInterview,
+            results: interviewResults
+        }),
+        contentType: 'application/json',
+        xhrFields: {
+            responseType: 'blob'
+        },
+        success: function(data, status, xhr) {
+            hideLoading();
+            
+            // Create download link
+            const blob = new Blob([data], { type: 'application/pdf' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `interview_results_${new Date().toISOString().split('T')[0]}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showToast('Success', 'Results downloaded!', 'success');
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to download results.', 'error');
+        }
+    });
+}
+
+function resetInterviewSession() {
+    // Reset all variables
+    currentInterview = null;
+    currentQuestionIndex = 0;
+    interviewResults = [];
+    
+    if (interviewTimer) {
+        clearInterval(interviewTimer);
+        interviewTimer = null;
+    }
+    
+    // Show setup, hide others
+    $('.interview-setup').show();
+    $('#interviewSession').hide();
+    $('#interviewResults').hide();
+    
+    // Clear form
+    $('#interviewSetupForm')[0].reset();
+    $('#timer').text('00:00');
+}
+
+function startQuickPractice(type) {
+    // Set form values for quick practice
+    $('#interviewType').val(type);
+    $('#numQuestions').val('5');
+    $('#difficultyLevel').val('medium');
+    
+    // Start practice
+    startInterviewPractice();
+}
+
+function loadJobContext(jobId) {
+    // This would load job details from saved jobs
+    // For now, just show a message
+    showToast('Info', 'Job context loaded for interview preparation.', 'info');
+}
+</script>
+{% endblock %}

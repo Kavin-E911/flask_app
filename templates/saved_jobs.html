@@ -1,0 +1,783 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Page Header -->
+        <div class="page-header mb-4">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1 class="page-title">
+                        <i class="fas fa-bookmark me-3 text-warning"></i>
+                        Saved Jobs
+                    </h1>
+                    <p class="text-muted">
+                        Manage your saved job opportunities and track applications
+                    </p>
+                </div>
+                <div class="col-auto">
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary" id="refreshJobsBtn">
+                            <i class="fas fa-sync me-2"></i>Refresh
+                        </button>
+                        <button class="btn btn-outline-success" id="exportJobsBtn">
+                            <i class="fas fa-download me-2"></i>Export Jobs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs Summary -->
+        <div class="jobs-summary mb-4">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-bookmark"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-value" id="totalSavedJobs">0</div>
+                            <div class="summary-label">Total Saved</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-value" id="appliedJobs">0</div>
+                            <div class="summary-label">Applied</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-value" id="pendingJobs">0</div>
+                            <div class="summary-label">Pending</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-value" id="interviewJobs">0</div>
+                            <div class="summary-label">Interviews</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="jobs-filters mb-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="searchJobs" placeholder="Search saved jobs...">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="saved">Saved</option>
+                        <option value="applied">Applied</option>
+                        <option value="interview">Interview</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="offer">Offer</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" id="sortBy">
+                        <option value="date_saved">Date Saved</option>
+                        <option value="date_posted">Date Posted</option>
+                        <option value="salary">Salary</option>
+                        <option value="company">Company</option>
+                        <option value="title">Job Title</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" id="sortOrder">
+                        <option value="desc">Newest First</option>
+                        <option value="asc">Oldest First</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" id="toggleView">
+                        <i class="fas fa-th-list me-2"></i>Card View
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs List -->
+        <div id="jobsList">
+            <!-- Jobs will be loaded here -->
+        </div>
+
+        <!-- No Jobs Message -->
+        <div id="noJobsMessage" class="text-center py-5" style="display: none;">
+            <i class="fas fa-bookmark fa-3x text-muted mb-3"></i>
+            <h4>No saved jobs yet</h4>
+            <p class="text-muted">Start by searching for jobs and saving the ones you're interested in.</p>
+            <a href="/job_search" class="btn btn-primary">
+                <i class="fas fa-search me-2"></i>Search Jobs
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Job Details Modal -->
+<div class="modal fade" id="jobDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Job Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="jobDetailsContent">
+                <!-- Job details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="updateStatusBtn">
+                    <i class="fas fa-edit me-2"></i>Update Status
+                </button>
+                <button type="button" class="btn btn-primary" id="prepareInterviewBtn">
+                    <i class="fas fa-microphone me-2"></i>Prepare Interview
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Job Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="updateStatusForm">
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="newStatus" required>
+                            <option value="saved">Saved</option>
+                            <option value="applied">Applied</option>
+                            <option value="interview">Interview Scheduled</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="offer">Offer Received</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Application Date (Optional)</label>
+                        <input type="date" class="form-control" id="applicationDate">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Interview Date (Optional)</label>
+                        <input type="datetime-local" class="form-control" id="interviewDate">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" id="statusNotes" rows="3" 
+                                  placeholder="Add any notes about this job application..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveStatusBtn">
+                    <i class="fas fa-save me-2"></i>Save Status
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Actions Modal -->
+<div class="modal fade" id="bulkActionsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Bulk Actions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Selected jobs: <span id="selectedJobsCount">0</span></p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" id="bulkUpdateStatus">
+                        <i class="fas fa-edit me-2"></i>Update Status
+                    </button>
+                    <button class="btn btn-outline-success" id="bulkExport">
+                        <i class="fas fa-download me-2"></i>Export Selected
+                    </button>
+                    <button class="btn btn-outline-danger" id="bulkDelete">
+                        <i class="fas fa-trash me-2"></i>Delete Selected
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let savedJobs = [];
+let selectedJobs = [];
+let currentView = 'card';
+let currentJob = null;
+
+$(document).ready(function() {
+    // Initialize saved jobs
+    loadSavedJobs();
+    
+    // Search functionality
+    $('#searchJobs').on('input', function() {
+        filterJobs();
+    });
+    
+    // Filter changes
+    $('#statusFilter, #sortBy, #sortOrder').change(function() {
+        filterJobs();
+    });
+    
+    // Refresh jobs
+    $('#refreshJobsBtn').click(function() {
+        loadSavedJobs();
+    });
+    
+    // Export jobs
+    $('#exportJobsBtn').click(function() {
+        exportSavedJobs();
+    });
+    
+    // Toggle view
+    $('#toggleView').click(function() {
+        toggleJobsView();
+    });
+    
+    // Modal handlers
+    $('#updateStatusBtn').click(function() {
+        showUpdateStatusModal();
+    });
+    
+    $('#prepareInterviewBtn').click(function() {
+        // Redirect to interview prep with job context
+        window.location.href = '/interview_prep?job_id=' + currentJob.id;
+    });
+    
+    // Save status
+    $('#saveStatusBtn').click(function() {
+        saveJobStatus();
+    });
+    
+    // Bulk actions
+    $('#bulkUpdateStatus').click(function() {
+        bulkUpdateStatus();
+    });
+    
+    $('#bulkExport').click(function() {
+        bulkExportJobs();
+    });
+    
+    $('#bulkDelete').click(function() {
+        bulkDeleteJobs();
+    });
+});
+
+function loadSavedJobs() {
+    showLoading('Loading saved jobs...');
+    
+    $.ajax({
+        url: '/api/get_saved_jobs',
+        type: 'GET',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                savedJobs = data.jobs;
+                updateJobsSummary();
+                displayJobs(savedJobs);
+                showToast('Success', `Loaded ${savedJobs.length} saved jobs!`, 'success');
+            } else {
+                showToast('Error', data.error || 'Failed to load saved jobs.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to load saved jobs. Please try again.', 'error');
+        }
+    });
+}
+
+function updateJobsSummary() {
+    const totalSaved = savedJobs.length;
+    const appliedJobs = savedJobs.filter(job => job.status === 'applied').length;
+    const pendingJobs = savedJobs.filter(job => job.status === 'saved').length;
+    const interviewJobs = savedJobs.filter(job => job.status === 'interview').length;
+    
+    $('#totalSavedJobs').text(totalSaved);
+    $('#appliedJobs').text(appliedJobs);
+    $('#pendingJobs').text(pendingJobs);
+    $('#interviewJobs').text(interviewJobs);
+}
+
+function displayJobs(jobs) {
+    const jobsList = $('#jobsList');
+    jobsList.empty();
+    
+    if (jobs.length === 0) {
+        $('#noJobsMessage').show();
+        return;
+    }
+    
+    $('#noJobsMessage').hide();
+    
+    jobs.forEach(job => {
+        const jobElement = currentView === 'card' ? createJobCard(job) : createJobRow(job);
+        jobsList.append(jobElement);
+    });
+    
+    // Add animation
+    $('.job-item').addClass('fade-in');
+}
+
+function createJobCard(job) {
+    const statusClass = getStatusClass(job.status);
+    const statusIcon = getStatusIcon(job.status);
+    
+    return $(`
+        <div class="job-item job-card" data-job-id="${job.id}">
+            <div class="job-card-header">
+                <div class="job-checkbox">
+                    <input type="checkbox" class="form-check-input job-select" value="${job.id}">
+                </div>
+                <div class="job-status">
+                    <span class="badge ${statusClass}">
+                        <i class="${statusIcon} me-1"></i>${job.status}
+                    </span>
+                </div>
+            </div>
+            <div class="job-card-body">
+                <h5 class="job-title">${job.title}</h5>
+                <h6 class="job-company text-primary">${job.company}</h6>
+                <div class="job-meta">
+                    <div class="job-meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${job.location || 'Location not specified'}</span>
+                    </div>
+                    <div class="job-meta-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>${job.salary ? `$${job.salary}` : 'Salary not specified'}</span>
+                    </div>
+                    <div class="job-meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Saved: ${formatDate(job.date_saved)}</span>
+                    </div>
+                </div>
+                <div class="job-description">
+                    ${job.description ? job.description.substring(0, 150) + '...' : 'No description available'}
+                </div>
+            </div>
+            <div class="job-card-footer">
+                <div class="job-actions">
+                    <button class="btn btn-sm btn-primary" onclick="viewJobDetails('${job.id}')">
+                        <i class="fas fa-eye me-1"></i>View
+                    </button>
+                    <button class="btn btn-sm btn-success" onclick="updateJobStatus('${job.id}')">
+                        <i class="fas fa-edit me-1"></i>Update
+                    </button>
+                    <button class="btn btn-sm btn-info" onclick="prepareInterview('${job.id}')">
+                        <i class="fas fa-microphone me-1"></i>Interview
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteJob('${job.id}')">
+                        <i class="fas fa-trash me-1"></i>Delete
+                    </button>
+                    ${job.apply_url ? `
+                    <a href="${job.apply_url}" target="_blank" class="btn btn-sm btn-warning">
+                        <i class="fas fa-external-link-alt me-1"></i>Apply
+                    </a>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+    `);
+}
+
+function createJobRow(job) {
+    const statusClass = getStatusClass(job.status);
+    const statusIcon = getStatusIcon(job.status);
+    
+    return $(`
+        <div class="job-item job-row" data-job-id="${job.id}">
+            <div class="row align-items-center">
+                <div class="col-md-1">
+                    <input type="checkbox" class="form-check-input job-select" value="${job.id}">
+                </div>
+                <div class="col-md-3">
+                    <div class="job-title">${job.title}</div>
+                    <div class="job-company text-primary">${job.company}</div>
+                </div>
+                <div class="col-md-2">
+                    <div class="job-location">${job.location || 'Remote'}</div>
+                    <div class="job-salary text-muted">${job.salary ? `$${job.salary}` : 'Not specified'}</div>
+                </div>
+                <div class="col-md-2">
+                    <span class="badge ${statusClass}">
+                        <i class="${statusIcon} me-1"></i>${job.status}
+                    </span>
+                </div>
+                <div class="col-md-2">
+                    <small class="text-muted">${formatDate(job.date_saved)}</small>
+                </div>
+                <div class="col-md-2">
+                    <div class="job-actions">
+                        <button class="btn btn-sm btn-primary" onclick="viewJobDetails('${job.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-success" onclick="updateJobStatus('${job.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteJob('${job.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `);
+}
+
+function getStatusClass(status) {
+    const statusClasses = {
+        'saved': 'bg-secondary',
+        'applied': 'bg-primary',
+        'interview': 'bg-info',
+        'rejected': 'bg-danger',
+        'offer': 'bg-success'
+    };
+    return statusClasses[status] || 'bg-secondary';
+}
+
+function getStatusIcon(status) {
+    const statusIcons = {
+        'saved': 'fas fa-bookmark',
+        'applied': 'fas fa-paper-plane',
+        'interview': 'fas fa-handshake',
+        'rejected': 'fas fa-times',
+        'offer': 'fas fa-trophy'
+    };
+    return statusIcons[status] || 'fas fa-bookmark';
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString();
+}
+
+function filterJobs() {
+    const searchTerm = $('#searchJobs').val().toLowerCase();
+    const statusFilter = $('#statusFilter').val();
+    const sortBy = $('#sortBy').val();
+    const sortOrder = $('#sortOrder').val();
+    
+    let filteredJobs = savedJobs.filter(job => {
+        const matchesSearch = !searchTerm || 
+            job.title.toLowerCase().includes(searchTerm) ||
+            job.company.toLowerCase().includes(searchTerm) ||
+            (job.location && job.location.toLowerCase().includes(searchTerm));
+        
+        const matchesStatus = !statusFilter || job.status === statusFilter;
+        
+        return matchesSearch && matchesStatus;
+    });
+    
+    // Sort jobs
+    filteredJobs.sort((a, b) => {
+        let aValue, bValue;
+        
+        switch (sortBy) {
+            case 'date_saved':
+                aValue = new Date(a.date_saved);
+                bValue = new Date(b.date_saved);
+                break;
+            case 'date_posted':
+                aValue = new Date(a.date_posted || 0);
+                bValue = new Date(b.date_posted || 0);
+                break;
+            case 'salary':
+                aValue = a.salary || 0;
+                bValue = b.salary || 0;
+                break;
+            case 'company':
+                aValue = a.company.toLowerCase();
+                bValue = b.company.toLowerCase();
+                break;
+            case 'title':
+                aValue = a.title.toLowerCase();
+                bValue = b.title.toLowerCase();
+                break;
+            default:
+                aValue = a.date_saved;
+                bValue = b.date_saved;
+        }
+        
+        if (sortOrder === 'asc') {
+            return aValue > bValue ? 1 : -1;
+        } else {
+            return aValue < bValue ? 1 : -1;
+        }
+    });
+    
+    displayJobs(filteredJobs);
+}
+
+function toggleJobsView() {
+    currentView = currentView === 'card' ? 'list' : 'card';
+    
+    const button = $('#toggleView');
+    if (currentView === 'card') {
+        button.html('<i class="fas fa-th-list me-2"></i>Card View');
+    } else {
+        button.html('<i class="fas fa-th me-2"></i>List View');
+    }
+    
+    filterJobs(); // Refresh display
+}
+
+function viewJobDetails(jobId) {
+    const job = savedJobs.find(j => j.id === jobId);
+    if (!job) return;
+    
+    currentJob = job;
+    
+    const modalContent = `
+        <div class="job-details">
+            <div class="job-header mb-3">
+                <h4>${job.title}</h4>
+                <h5 class="text-primary">${job.company}</h5>
+                <div class="job-meta">
+                    <div class="job-meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${job.location || 'Location not specified'}</span>
+                    </div>
+                    <div class="job-meta-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>${job.salary ? `$${job.salary}` : 'Salary not specified'}</span>
+                    </div>
+                    <div class="job-meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Saved: ${formatDate(job.date_saved)}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="job-description mb-3">
+                <h6>Job Description</h6>
+                <p>${job.description || 'No description available'}</p>
+            </div>
+            
+            ${job.requirements ? `
+            <div class="job-requirements mb-3">
+                <h6>Requirements</h6>
+                <p>${job.requirements}</p>
+            </div>
+            ` : ''}
+            
+            ${job.notes ? `
+            <div class="job-notes mb-3">
+                <h6>Your Notes</h6>
+                <p>${job.notes}</p>
+            </div>
+            ` : ''}
+            
+            <div class="job-status-info">
+                <h6>Application Status</h6>
+                <div class="status-timeline">
+                    <!-- Status timeline would go here -->
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#jobDetailsContent').html(modalContent);
+    $('#jobDetailsModal').modal('show');
+}
+
+function showUpdateStatusModal() {
+    if (!currentJob) return;
+    
+    $('#newStatus').val(currentJob.status);
+    $('#applicationDate').val(currentJob.application_date || '');
+    $('#interviewDate').val(currentJob.interview_date || '');
+    $('#statusNotes').val(currentJob.notes || '');
+    
+    $('#updateStatusModal').modal('show');
+}
+
+function saveJobStatus() {
+    if (!currentJob) return;
+    
+    const statusData = {
+        job_id: currentJob.id,
+        status: $('#newStatus').val(),
+        application_date: $('#applicationDate').val(),
+        interview_date: $('#interviewDate').val(),
+        notes: $('#statusNotes').val()
+    };
+    
+    showLoading('Updating job status...');
+    
+    $.ajax({
+        url: '/api/update_job_status',
+        type: 'POST',
+        data: JSON.stringify(statusData),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                showToast('Success', 'Job status updated successfully!', 'success');
+                $('#updateStatusModal').modal('hide');
+                $('#jobDetailsModal').modal('hide');
+                loadSavedJobs(); // Refresh the jobs list
+            } else {
+                showToast('Error', data.error || 'Failed to update job status.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to update job status. Please try again.', 'error');
+        }
+    });
+}
+
+function deleteJob(jobId) {
+    if (!confirm('Are you sure you want to delete this saved job?')) return;
+    
+    showLoading('Deleting job...');
+    
+    $.ajax({
+        url: '/api/delete_saved_job',
+        type: 'POST',
+        data: JSON.stringify({ job_id: jobId }),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                showToast('Success', 'Job deleted successfully!', 'success');
+                loadSavedJobs(); // Refresh the jobs list
+            } else {
+                showToast('Error', data.error || 'Failed to delete job.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to delete job. Please try again.', 'error');
+        }
+    });
+}
+
+function prepareInterview(jobId) {
+    window.location.href = `/interview_prep?job_id=${jobId}`;
+}
+
+function exportSavedJobs() {
+    if (savedJobs.length === 0) {
+        showToast('Warning', 'No saved jobs to export.', 'warning');
+        return;
+    }
+    
+    showLoading('Exporting saved jobs...');
+    
+    $.ajax({
+        url: '/api/export_saved_jobs',
+        type: 'POST',
+        data: JSON.stringify({ jobs: savedJobs }),
+        contentType: 'application/json',
+        xhrFields: {
+            responseType: 'blob'
+        },
+        success: function(data, status, xhr) {
+            hideLoading();
+            
+            // Create download link
+            const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `saved_jobs_${new Date().toISOString().split('T')[0]}.xlsx`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showToast('Success', 'Saved jobs exported successfully!', 'success');
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to export saved jobs.', 'error');
+        }
+    });
+}
+
+// Handle job selection for bulk actions
+$(document).on('change', '.job-select', function() {
+    const jobId = $(this).val();
+    if ($(this).is(':checked')) {
+        selectedJobs.push(jobId);
+    } else {
+        selectedJobs = selectedJobs.filter(id => id !== jobId);
+    }
+    
+    // Show/hide bulk actions
+    if (selectedJobs.length > 0) {
+        showBulkActions();
+    } else {
+        hideBulkActions();
+    }
+});
+
+function showBulkActions() {
+    $('#selectedJobsCount').text(selectedJobs.length);
+    // Show bulk actions bar or modal
+}
+
+function hideBulkActions() {
+    selectedJobs = [];
+    $('.job-select').prop('checked', false);
+    // Hide bulk actions bar or modal
+}
+
+function bulkUpdateStatus() {
+    // Implement bulk status update
+    showToast('Info', 'Bulk update status feature coming soon!', 'info');
+}
+
+function bulkExportJobs() {
+    // Implement bulk export
+    showToast('Info', 'Bulk export feature coming soon!', 'info');
+}
+
+function bulkDeleteJobs() {
+    if (!confirm(`Are you sure you want to delete ${selectedJobs.length} selected jobs?`)) return;
+    
+    // Implement bulk delete
+    showToast('Info', 'Bulk delete feature coming soon!', 'info');
+}
+</script>
+{% endblock %}

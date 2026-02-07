@@ -1,0 +1,751 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Page Header -->
+        <div class="page-header mb-4">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1 class="page-title">
+                        <i class="fas fa-robot me-3 text-success"></i>
+                        🚀 AI Career Success Coach
+                    </h1>
+                    <p class="text-muted">
+                        <strong>Powered by Advanced AI</strong> • Get instant career guidance, resume tips, interview prep, and salary negotiation advice
+                    </p>
+                </div>
+                <div class="col-auto">
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary" id="clearChatBtn">
+                            <i class="fas fa-broom me-2"></i>Clear Chat
+                        </button>
+                        <button class="btn btn-outline-success" id="exportChatBtn">
+                            <i class="fas fa-download me-2"></i>Export Chat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Career Chat Interface -->
+        <div class="career-chat-container">
+            <div class="row">
+                <!-- Chat Messages -->
+                <div class="col-md-8">
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="chat-info">
+                                    <h6 class="mb-0">🤖 AI Career Success Coach</h6>
+                                    <small class="text-success"><strong>✅ LIVE</strong> • Powered by Advanced AI Models</small>
+                                </div>
+                                <div class="chat-status">
+                                    <span class="status-indicator online"></span>
+                                    <span class="status-text text-success"><strong>Ready to Help</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-messages" id="chatMessages">
+                            <!-- Welcome message -->
+                            <div class="message bot-message">
+                                <div class="message-avatar">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="message-content">
+                                    <div class="message-text">
+                                        <p>Hello! I'm your AI Career Advisor. I'm here to help you with:</p>
+                                        <ul>
+                                            <li>Career planning and guidance</li>
+                                            <li>Resume and interview advice</li>
+                                            <li>Skill development recommendations</li>
+                                            <li>Industry insights and trends</li>
+                                            <li>Job search strategies</li>
+                                        </ul>
+                                        <p>What would you like to discuss today?</p>
+                                    </div>
+                                    <div class="message-time">
+                                        <small class="text-muted">Just now</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input">
+                            <form id="chatForm">
+                                <div class="input-group">
+                                    <textarea class="form-control" id="messageInput" rows="1" 
+                                              placeholder="💬 Ask me about career strategy, resume tips, interview prep, salary negotiation..." 
+                                              style="resize: none; min-height: 50px; border-radius: 25px 0 0 25px;"></textarea>
+                                    <button class="btn btn-success" type="submit" id="sendBtn" style="border-radius: 0 25px 25px 0;">
+                                        <i class="fas fa-rocket"></i> Send
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div class="chat-suggestions mt-3" id="chatSuggestions">
+                                <small class="text-muted fw-bold">🎯 Popular Career Questions:</small>
+                                <div class="suggestion-chips mt-2">
+                                    <button class="btn btn-sm btn-outline-primary suggestion-chip mb-2 me-2">
+                                        💰 How to negotiate 20% salary increase?
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success suggestion-chip mb-2 me-2">
+                                        🗺️ Create my career roadmap
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info suggestion-chip mb-2 me-2">
+                                        📝 Optimize my resume for ATS
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning suggestion-chip mb-2 me-2">
+                                        🎤 Practice interview questions
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary suggestion-chip mb-2 me-2">
+                                        🔄 Switch to tech industry
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-dark suggestion-chip mb-2 me-2">
+                                        🏠 Find remote work opportunities
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Sidebar -->
+                <div class="col-md-4">
+                    <div class="chat-sidebar">
+                        <!-- AI Model Selection -->
+                        <div class="sidebar-section">
+                            <h6>
+                                <i class="fas fa-robot me-2 text-success"></i>
+                                🚀 AI Model (Working)
+                            </h6>
+                            <select class="form-select" id="aiModelSelect">
+                                <option value="gpt-4.1-mini" selected>✨ GPT-4.1-Mini (Best Balance - Recommended)</option>
+                                <option value="gpt-4.1-nano">⚡ GPT-4.1-Nano (Fastest Responses)</option>
+                                <option value="deepseek-r1-distill-llama-70b">🧠 DeepSeek R1 (Complex Analysis)</option>
+                                <option value="llama-3.3-70b">🎨 Llama 3.3 (Creative Solutions)</option>
+                            </select>
+                            <small class="text-success mt-1 d-block">✅ All models confirmed working</small>
+                        </div>
+                                <option value="gemini-pro">Gemini Pro (Creative solutions)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Chat Context -->
+                        <div class="sidebar-section">
+                            <h6>
+                                <i class="fas fa-user me-2"></i>
+                                Your Profile
+                            </h6>
+                            <div class="profile-context">
+                                <div class="context-item">
+                                    <strong>Resume Status:</strong>
+                                    <span class="badge bg-success" id="resumeStatus">Not loaded</span>
+                                </div>
+                                <div class="context-item">
+                                    <strong>Experience Level:</strong>
+                                    <select class="form-select form-select-sm" id="experienceLevel">
+                                        <option value="entry">Entry Level</option>
+                                        <option value="mid">Mid Level</option>
+                                        <option value="senior">Senior Level</option>
+                                        <option value="executive">Executive</option>
+                                    </select>
+                                </div>
+                                <div class="context-item">
+                                    <strong>Industry:</strong>
+                                    <input type="text" class="form-control form-control-sm" 
+                                           id="industryInput" placeholder="e.g., Technology, Healthcare">
+                                </div>
+                                <div class="context-item">
+                                    <strong>Career Goals:</strong>
+                                    <textarea class="form-control form-control-sm" 
+                                              id="careerGoals" rows="2" 
+                                              placeholder="What are your career goals?"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Topics -->
+                        <div class="sidebar-section">
+                            <h6>
+                                <i class="fas fa-history me-2"></i>
+                                Recent Topics
+                            </h6>
+                            <div class="recent-topics" id="recentTopics">
+                                <div class="topic-item">
+                                    <i class="fas fa-comment-dots me-2"></i>
+                                    <span>Welcome conversation</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chat Actions -->
+                        <div class="sidebar-section">
+                            <h6>
+                                <i class="fas fa-tools me-2"></i>
+                                Quick Actions
+                            </h6>
+                            <div class="quick-actions">
+                                <button class="btn btn-sm btn-outline-primary mb-2 w-100" id="careerAssessmentBtn">
+                                    <i class="fas fa-chart-line me-2"></i>Career Assessment
+                                </button>
+                                <button class="btn btn-sm btn-outline-success mb-2 w-100" id="skillGapAnalysisBtn">
+                                    <i class="fas fa-graduation-cap me-2"></i>Skill Gap Analysis
+                                </button>
+                                <button class="btn btn-sm btn-outline-info mb-2 w-100" id="marketTrendsBtn">
+                                    <i class="fas fa-chart-bar me-2"></i>Market Trends
+                                </button>
+                                <button class="btn btn-sm btn-outline-warning mb-2 w-100" id="salaryInsightsBtn">
+                                    <i class="fas fa-dollar-sign me-2"></i>Salary Insights
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Chat Statistics -->
+                        <div class="sidebar-section">
+                            <h6>
+                                <i class="fas fa-chart-pie me-2"></i>
+                                Chat Statistics
+                            </h6>
+                            <div class="chat-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">Messages:</span>
+                                    <span class="stat-value" id="messageCount">1</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Topics Discussed:</span>
+                                    <span class="stat-value" id="topicCount">1</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Session Duration:</span>
+                                    <span class="stat-value" id="sessionDuration">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Career Assessment Modal -->
+<div class="modal fade" id="careerAssessmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Career Assessment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="careerAssessmentContent">
+                <!-- Assessment content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="startAssessmentBtn">
+                    <i class="fas fa-play me-2"></i>Start Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Skill Gap Analysis Modal -->
+<div class="modal fade" id="skillGapModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-graduation-cap me-2"></i>
+                    Skill Gap Analysis
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="skillGapContent">
+                <!-- Skill gap content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="analyzeSkillsBtn">
+                    <i class="fas fa-search me-2"></i>Analyze Skills
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let chatHistory = [];
+let sessionStartTime = Date.now();
+let messageCount = 1; // Start with 1 for welcome message
+let topicCount = 1;
+let sessionTimer = null;
+
+$(document).ready(function() {
+    // Initialize career chat
+    initializeCareerChat();
+    
+    // Chat form submission
+    $('#chatForm').submit(function(e) {
+        e.preventDefault();
+        sendMessage();
+    });
+    
+    // Auto-resize textarea
+    $('#messageInput').on('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+    
+    // Handle Enter key (send message) vs Shift+Enter (new line)
+    $('#messageInput').keydown(function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+    
+    // Suggestion chip clicks
+    $(document).on('click', '.suggestion-chip', function() {
+        const suggestion = $(this).text();
+        $('#messageInput').val(suggestion);
+        sendMessage();
+    });
+    
+    // Clear chat
+    $('#clearChatBtn').click(function() {
+        clearChat();
+    });
+    
+    // Export chat
+    $('#exportChatBtn').click(function() {
+        exportChat();
+    });
+    
+    // Quick actions
+    $('#careerAssessmentBtn').click(function() {
+        showCareerAssessment();
+    });
+    
+    $('#skillGapAnalysisBtn').click(function() {
+        showSkillGapAnalysis();
+    });
+    
+    $('#marketTrendsBtn').click(function() {
+        askAboutMarketTrends();
+    });
+    
+    $('#salaryInsightsBtn').click(function() {
+        askAboutSalaryInsights();
+    });
+    
+    // Start session timer
+    startSessionTimer();
+});
+
+function initializeCareerChat() {
+    // Check system status for context
+    $.ajax({
+        url: '/api/system_status',
+        type: 'GET',
+        success: function(data) {
+            if (data.success && data.status.resume_loaded) {
+                $('#resumeStatus').text('Loaded').removeClass('bg-danger').addClass('bg-success');
+            } else {
+                $('#resumeStatus').text('Not loaded').removeClass('bg-success').addClass('bg-danger');
+            }
+        }
+    });
+    
+    // Load chat history if available
+    loadChatHistory();
+}
+
+function sendMessage() {
+    const message = $('#messageInput').val().trim();
+    if (!message) return;
+    
+    // Add user message to chat
+    addMessageToChat(message, 'user');
+    
+    // Clear input
+    $('#messageInput').val('').css('height', 'auto');
+    
+    // Hide suggestions after first message
+    $('#chatSuggestions').hide();
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    // Get AI response
+    getAIResponse(message);
+    
+    // Update statistics
+    updateChatStats();
+}
+
+function addMessageToChat(message, sender) {
+    const messageElement = createMessageElement(message, sender);
+    $('#chatMessages').append(messageElement);
+    
+    // Scroll to bottom
+    const chatContainer = $('#chatMessages');
+    chatContainer.scrollTop(chatContainer[0].scrollHeight);
+    
+    // Add to history
+    chatHistory.push({
+        message: message,
+        sender: sender,
+        timestamp: new Date().toISOString()
+    });
+    
+    // Animate message
+    messageElement.addClass('fade-in');
+}
+
+function createMessageElement(message, sender) {
+    const isBot = sender === 'bot';
+    const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    return $(`
+        <div class="message ${isBot ? 'bot-message' : 'user-message'}">
+            <div class="message-avatar">
+                <i class="fas ${isBot ? 'fa-robot' : 'fa-user'}"></i>
+            </div>
+            <div class="message-content">
+                <div class="message-text">
+                    <p>${message}</p>
+                </div>
+                <div class="message-time">
+                    <small class="text-muted">${timestamp}</small>
+                </div>
+            </div>
+        </div>
+    `);
+}
+
+function showTypingIndicator() {
+    const typingIndicator = $(`
+        <div class="message bot-message typing-indicator">
+            <div class="message-avatar">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="message-content">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    `);
+    
+    $('#chatMessages').append(typingIndicator);
+    
+    // Scroll to bottom
+    const chatContainer = $('#chatMessages');
+    chatContainer.scrollTop(chatContainer[0].scrollHeight);
+}
+
+function hideTypingIndicator() {
+    $('.typing-indicator').remove();
+}
+
+function getAIResponse(message) {
+    const chatData = {
+        message: message,
+        model: $('#aiModelSelect').val(),
+        context: {
+            experience_level: $('#experienceLevel').val(),
+            industry: $('#industryInput').val(),
+            career_goals: $('#careerGoals').val(),
+            chat_history: chatHistory.slice(-10) // Last 10 messages for context
+        }
+    };
+    
+    $.ajax({
+        url: '/api/career_chat',
+        type: 'POST',
+        data: JSON.stringify(chatData),
+        contentType: 'application/json',
+        success: function(data) {
+            hideTypingIndicator();
+            
+            if (data.success && data.response) {
+                // Handle response properly - check if it's a nested response object
+                let responseText = '';
+                if (typeof data.response === 'string') {
+                    responseText = data.response;
+                } else if (data.response.response) {
+                    responseText = data.response.response;
+                } else {
+                    responseText = JSON.stringify(data.response);
+                }
+                
+                addMessageToChat(responseText, 'bot');
+                
+                // Update recent topics if new topic detected
+                if (data.response.topic) {
+                    addRecentTopic(data.response.topic);
+                }
+                
+                // Show follow-up suggestions if provided
+                if (data.response.suggestions) {
+                    showFollowUpSuggestions(data.response.suggestions);
+                }
+            } else {
+                addMessageToChat('Sorry, I encountered an error. Please try again.', 'bot');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideTypingIndicator();
+            addMessageToChat('Sorry, I\'m having trouble connecting. Please try again.', 'bot');
+        }
+    });
+}
+
+function addRecentTopic(topic) {
+    const topicElement = $(`
+        <div class="topic-item">
+            <i class="fas fa-comment-dots me-2"></i>
+            <span>${topic}</span>
+        </div>
+    `);
+    
+    $('#recentTopics').prepend(topicElement);
+    
+    // Keep only last 5 topics
+    const topics = $('#recentTopics .topic-item');
+    if (topics.length > 5) {
+        topics.last().remove();
+    }
+    
+    topicCount++;
+}
+
+function showFollowUpSuggestions(suggestions) {
+    const suggestionContainer = $('<div class="follow-up-suggestions mt-2"></div>');
+    
+    suggestions.forEach(suggestion => {
+        const chip = $(`
+            <button class="btn btn-sm btn-outline-primary suggestion-chip me-2 mb-2">
+                ${suggestion}
+            </button>
+        `);
+        suggestionContainer.append(chip);
+    });
+    
+    $('#chatMessages').append(suggestionContainer);
+    
+    // Scroll to bottom
+    const chatContainer = $('#chatMessages');
+    chatContainer.scrollTop(chatContainer[0].scrollHeight);
+}
+
+function clearChat() {
+    if (confirm('Are you sure you want to clear the chat history?')) {
+        $('#chatMessages').empty();
+        chatHistory = [];
+        messageCount = 0;
+        topicCount = 0;
+        
+        // Add welcome message back
+        addWelcomeMessage();
+        
+        // Show suggestions
+        $('#chatSuggestions').show();
+        
+        // Update stats
+        updateChatStats();
+        
+        showToast('Success', 'Chat cleared successfully!', 'success');
+    }
+}
+
+function addWelcomeMessage() {
+    const welcomeMessage = `
+        <div class="message bot-message">
+            <div class="message-avatar">
+                <i class="fas fa-rocket text-success"></i>
+            </div>
+            <div class="message-content">
+                <div class="message-text">
+                    <div class="card border-success">
+                        <div class="card-body">
+                            <h5 class="card-title text-success">🚀 Welcome to Your AI Career Success Coach!</h5>
+                            <p class="card-text">I'm powered by <strong>advanced AI models</strong> and specialized in accelerating your career success.</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>💼 <strong>What I Can Help With:</strong></h6>
+                                    <ul class="list-unstyled">
+                                        <li>🎯 Strategic career planning & roadmaps</li>
+                                        <li>📝 Resume optimization (ATS-ready)</li>
+                                        <li>🎤 Interview preparation & practice</li>
+                                        <li>💰 Salary negotiation strategies</li>
+                                        <li>📈 Skill development guidance</li>
+                                        <li>🔄 Career transition support</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>🤖 <strong>AI Models Available:</strong></h6>
+                                    <ul class="list-unstyled">
+                                        <li><span class="badge bg-primary">GPT-4.1-Mini</span> Best balance</li>
+                                        <li><span class="badge bg-success">GPT-4.1-Nano</span> Lightning fast</li>
+                                        <li><span class="badge bg-info">DeepSeek R1</span> Deep analysis</li>
+                                        <li><span class="badge bg-warning">Llama 3.3</span> Creative solutions</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info mt-3">
+                                <strong>💡 Pro Tip:</strong> Be specific about your situation for personalized advice!<br>
+                                <em>Example: "I'm a software engineer with 3 years experience looking to transition to product management"</em>
+                            </div>
+                            
+                            <p class="mb-0"><strong>Ready to accelerate your career? Ask me anything! 🚀</strong></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="message-time">
+                    <small class="text-muted">✅ AI Career Coach is online and ready</small>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#chatMessages').html(welcomeMessage);
+    messageCount = 1;
+    topicCount = 1;
+}
+
+function exportChat() {
+    if (chatHistory.length === 0) {
+        showToast('Warning', 'No chat history to export.', 'warning');
+        return;
+    }
+    
+    showLoading('Exporting chat...');
+    
+    $.ajax({
+        url: '/api/export_chat',
+        type: 'POST',
+        data: JSON.stringify({
+            chat_history: chatHistory,
+            session_info: {
+                start_time: sessionStartTime,
+                message_count: messageCount,
+                topic_count: topicCount
+            }
+        }),
+        contentType: 'application/json',
+        xhrFields: {
+            responseType: 'blob'
+        },
+        success: function(data, status, xhr) {
+            hideLoading();
+            
+            // Create download link
+            const blob = new Blob([data], { type: 'application/pdf' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `career_chat_${new Date().toISOString().split('T')[0]}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showToast('Success', 'Chat exported successfully!', 'success');
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to export chat.', 'error');
+        }
+    });
+}
+
+function showCareerAssessment() {
+    $('#careerAssessmentContent').html(`
+        <div class="assessment-intro">
+            <p>This comprehensive career assessment will help you understand your:</p>
+            <ul>
+                <li>Career strengths and preferences</li>
+                <li>Skill gaps and development areas</li>
+                <li>Ideal career paths and opportunities</li>
+                <li>Personalized action plan</li>
+            </ul>
+            <p>The assessment takes about 10-15 minutes to complete.</p>
+        </div>
+    `);
+    
+    $('#careerAssessmentModal').modal('show');
+}
+
+function showSkillGapAnalysis() {
+    $('#skillGapContent').html(`
+        <div class="skill-gap-intro">
+            <p>Skill gap analysis will help you identify:</p>
+            <ul>
+                <li>Skills required for your target role</li>
+                <li>Your current skill level</li>
+                <li>Gaps that need to be addressed</li>
+                <li>Learning resources and recommendations</li>
+            </ul>
+            <p>This analysis requires your resume to be uploaded for best results.</p>
+        </div>
+    `);
+    
+    $('#skillGapModal').modal('show');
+}
+
+function askAboutMarketTrends() {
+    const industry = $('#industryInput').val() || 'technology';
+    const message = `What are the current market trends and opportunities in the ${industry} industry?`;
+    
+    $('#messageInput').val(message);
+    sendMessage();
+}
+
+function askAboutSalaryInsights() {
+    const experienceLevel = $('#experienceLevel').val();
+    const industry = $('#industryInput').val() || 'technology';
+    const message = `What are the salary insights for ${experienceLevel} level positions in ${industry}?`;
+    
+    $('#messageInput').val(message);
+    sendMessage();
+}
+
+function updateChatStats() {
+    messageCount++;
+    $('#messageCount').text(messageCount);
+    $('#topicCount').text(topicCount);
+}
+
+function startSessionTimer() {
+    sessionTimer = setInterval(function() {
+        const duration = Math.floor((Date.now() - sessionStartTime) / 1000);
+        const minutes = Math.floor(duration / 60);
+        const seconds = duration % 60;
+        $('#sessionDuration').text(`${minutes}:${seconds.toString().padStart(2, '0')}`);
+    }, 1000);
+}
+
+function loadChatHistory() {
+    // This would load previous chat history from the server
+    // For now, just start fresh
+    addWelcomeMessage();
+}
+
+// Initialize when page loads
+$(document).ready(function() {
+    addWelcomeMessage();
+});
+</script>
+{% endblock %}

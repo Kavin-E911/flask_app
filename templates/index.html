@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Hero Section -->
+        <div class="hero-section bg-gradient-primary text-white rounded-3 p-5 mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-rocket me-3"></i>
+                        Welcome to Your AI Job Search Assistant
+                    </h1>
+                    <p class="lead mb-4">
+                        Leverage the power of 15+ AI models to optimize your resume, find perfect jobs, 
+                        and ace your interviews with personalized guidance.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="{{ url_for('resume_analysis') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-file-alt me-2"></i>Start with Resume Analysis
+                        </a>
+                        <a href="{{ url_for('job_search') }}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-search me-2"></i>Find Jobs
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="hero-animation">
+                        <i class="fas fa-brain fa-8x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-tachometer-alt me-2 text-primary"></i>
+                            System Status
+                        </h5>
+                        <div class="row" id="systemStatus">
+                            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                                <div class="status-item text-center">
+                                    <div class="status-icon mb-2">
+                                        <i class="fas fa-robot fa-2x text-muted"></i>
+                                    </div>
+                                    <div class="status-text">
+                                        <div class="fw-bold">AI Models</div>
+                                        <div class="text-muted small">Checking...</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                                <div class="status-item text-center">
+                                    <div class="status-icon mb-2">
+                                        <i class="fas fa-file-alt fa-2x text-muted"></i>
+                                    </div>
+                                    <div class="status-text">
+                                        <div class="fw-bold">Resume</div>
+                                        <div class="text-muted small">Not loaded</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                                <div class="status-item text-center">
+                                    <div class="status-icon mb-2">
+                                        <i class="fas fa-search fa-2x text-muted"></i>
+                                    </div>
+                                    <div class="status-text">
+                                        <div class="fw-bold">Job Search</div>
+                                        <div class="text-muted small">0 jobs found</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                                <div class="status-item text-center">
+                                    <div class="status-icon mb-2">
+                                        <i class="fas fa-microphone fa-2x text-muted"></i>
+                                    </div>
+                                    <div class="status-text">
+                                        <div class="fw-bold">Interview</div>
+                                        <div class="text-muted small">Ready</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                                <div class="status-item text-center">
+                                    <div class="status-icon mb-2">
+                                        <i class="fas fa-bookmark fa-2x text-muted"></i>
+                                    </div>
+                                    <div class="status-text">
+                                        <div class="fw-bold">Saved Jobs</div>
+                                        <div class="text-muted small">0 saved</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 mb-3">
+                                <div class="status-item text-center">
+                                    <div class="status-icon mb-2">
+                                        <i class="fas fa-comments fa-2x text-muted"></i>
+                                    </div>
+                                    <div class="status-text">
+                                        <div class="fw-bold">AI Chat</div>
+                                        <div class="text-muted small">Available</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-file-alt fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Resume Analysis</h5>
+                        <p class="card-text">
+                            AI-powered resume analysis with ATS optimization, skill assessment, 
+                            and personalized improvement recommendations.
+                        </p>
+                        <a href="{{ url_for('resume_analysis') }}" class="btn btn-primary">
+                            <i class="fas fa-upload me-2"></i>Analyze Resume
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-search fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">Smart Job Search</h5>
+                        <p class="card-text">
+                            Find jobs that match your skills across multiple platforms with 
+                            AI-powered job matching and compatibility analysis.
+                        </p>
+                        <a href="{{ url_for('job_search') }}" class="btn btn-success">
+                            <i class="fas fa-search me-2"></i>Search Jobs
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-microphone fa-3x text-warning"></i>
+                        </div>
+                        <h5 class="card-title">Interview Preparation</h5>
+                        <p class="card-text">
+                            Generate personalized interview questions with detailed answers 
+                            for technical, behavioral, and situational interviews.
+                        </p>
+                        <a href="{{ url_for('interview_prep') }}" class="btn btn-warning">
+                            <i class="fas fa-microphone me-2"></i>Prepare Interview
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Models Info -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-brain me-2 text-primary"></i>
+                            AI Models Available
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <div class="ai-model-card">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fab fa-google fa-2x text-danger me-3"></i>
+                                        <div>
+                                            <div class="fw-bold">Google Gemini</div>
+                                            <div class="text-muted small">Advanced reasoning</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="ai-model-card">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-robot fa-2x text-success me-3"></i>
+                                        <div>
+                                            <div class="fw-bold">OpenAI GPT</div>
+                                            <div class="text-muted small">General purpose</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="ai-model-card">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fab fa-meta fa-2x text-primary me-3"></i>
+                                        <div>
+                                            <div class="fw-bold">Meta Llama</div>
+                                            <div class="text-muted small">Long context</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="ai-model-card">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-code fa-2x text-info me-3"></i>
+                                        <div>
+                                            <div class="fw-bold">DeepSeek</div>
+                                            <div class="text-muted small">Technical analysis</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-bolt me-2 text-warning"></i>
+                            Quick Actions
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="quick-action-card p-3 border rounded">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-upload fa-2x text-primary me-3"></i>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold">Upload Resume</div>
+                                            <div class="text-muted small">Get instant AI analysis</div>
+                                        </div>
+                                        <a href="{{ url_for('resume_analysis') }}" class="btn btn-sm btn-primary">
+                                            Go <i class="fas fa-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="quick-action-card p-3 border rounded">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-comments fa-2x text-success me-3"></i>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold">Ask AI Assistant</div>
+                                            <div class="text-muted small">Get career guidance</div>
+                                        </div>
+                                        <a href="{{ url_for('career_chat') }}" class="btn btn-sm btn-success">
+                                            Chat <i class="fas fa-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Load system status
+    loadSystemStatus();
+    
+    // Refresh status every 30 seconds
+    setInterval(loadSystemStatus, 30000);
+});
+
+function loadSystemStatus() {
+    $.ajax({
+        url: '/api/system_status',
+        type: 'GET',
+        success: function(data) {
+            if (data.success) {
+                updateSystemStatus(data.status);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Error loading system status:', error);
+        }
+    });
+}
+
+function updateSystemStatus(status) {
+    // Update AI Models status
+    const aiIcon = $('#systemStatus .fa-robot');
+    const aiText = aiIcon.closest('.status-item').find('.text-muted');
+    
+    if (status.euri_client) {
+        aiIcon.removeClass('text-muted').addClass('text-success');
+        aiText.text('15+ models ready');
+    } else {
+        aiIcon.removeClass('text-success').addClass('text-danger');
+        aiText.text('Offline');
+    }
+    
+    // Update Resume status
+    const resumeIcon = $('#systemStatus .fa-file-alt');
+    const resumeText = resumeIcon.closest('.status-item').find('.text-muted');
+    
+    if (status.resume_loaded) {
+        resumeIcon.removeClass('text-muted').addClass('text-success');
+        resumeText.text('Loaded');
+    } else {
+        resumeIcon.removeClass('text-success').addClass('text-muted');
+        resumeText.text('Not loaded');
+    }
+    
+    // Update Job Search status
+    const jobIcon = $('#systemStatus .fa-search');
+    const jobText = jobIcon.closest('.status-item').find('.text-muted');
+    
+    if (status.jobs_found > 0) {
+        jobIcon.removeClass('text-muted').addClass('text-success');
+        jobText.text(status.jobs_found + ' jobs found');
+    } else {
+        jobText.text('0 jobs found');
+    }
+    
+    // Update Saved Jobs status
+    const savedIcon = $('#systemStatus .fa-bookmark');
+    const savedText = savedIcon.closest('.status-item').find('.text-muted');
+    
+    if (status.saved_jobs_count > 0) {
+        savedIcon.removeClass('text-muted').addClass('text-success');
+        savedText.text(status.saved_jobs_count + ' saved');
+    } else {
+        savedText.text('0 saved');
+    }
+    
+    // Update Interview status
+    const interviewIcon = $('#systemStatus .fa-microphone');
+    const interviewText = interviewIcon.closest('.status-item').find('.text-muted');
+    
+    if (status.interview_agent) {
+        interviewIcon.removeClass('text-muted').addClass('text-success');
+        interviewText.text('Ready');
+    } else {
+        interviewIcon.removeClass('text-success').addClass('text-danger');
+        interviewText.text('Offline');
+    }
+    
+    // Update AI Chat status
+    const chatIcon = $('#systemStatus .fa-comments');
+    const chatText = chatIcon.closest('.status-item').find('.text-muted');
+    
+    if (status.euri_client) {
+        chatIcon.removeClass('text-muted').addClass('text-success');
+        chatText.text('Available');
+    } else {
+        chatIcon.removeClass('text-success').addClass('text-danger');
+        chatText.text('Offline');
+    }
+}
+</script>
+{% endblock %}

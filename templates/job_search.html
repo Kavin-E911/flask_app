@@ -1,0 +1,576 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Page Header -->
+        <div class="page-header mb-4">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1 class="page-title">
+                        <i class="fas fa-search me-3 text-success"></i>
+                        Job Search
+                    </h1>
+                    <p class="text-muted">
+                        Find jobs that match your skills and experience with AI-powered search
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Filters -->
+        <div class="search-filters mb-4">
+            <h5 class="mb-3">
+                <i class="fas fa-filter me-2"></i>
+                Search Jobs
+            </h5>
+            
+            <form id="jobSearchForm">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="filter-label">Job Title / Keywords</label>
+                        <input type="text" class="form-control" id="keywords" placeholder="e.g., Software Engineer, Data Scientist">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="filter-label">Location</label>
+                        <input type="text" class="form-control" id="location" placeholder="e.g., Remote, New York, NY">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="filter-label">Job Type</label>
+                        <select class="form-select" id="jobType">
+                            <option value="">All Types</option>
+                            <option value="full-time">Full-time</option>
+                            <option value="part-time">Part-time</option>
+                            <option value="contract">Contract</option>
+                            <option value="internship">Internship</option>
+                            <option value="remote">Remote</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="filter-label">Experience Level</label>
+                        <select class="form-select" id="experienceLevel">
+                            <option value="">All Levels</option>
+                            <option value="entry">Entry Level (0-2 years)</option>
+                            <option value="mid">Mid Level (2-5 years)</option>
+                            <option value="senior">Senior Level (5+ years)</option>
+                            <option value="executive">Executive Level</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="filter-label">Salary Range</label>
+                        <select class="form-select" id="salaryRange">
+                            <option value="">Any Salary</option>
+                            <option value="0-50000">$0 - $50,000</option>
+                            <option value="50000-80000">$50,000 - $80,000</option>
+                            <option value="80000-120000">$80,000 - $120,000</option>
+                            <option value="120000-200000">$120,000 - $200,000</option>
+                            <option value="200000+">$200,000+</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="filter-label">Date Posted</label>
+                        <select class="form-select" id="datePosted">
+                            <option value="">Any Time</option>
+                            <option value="1">Past 24 hours</option>
+                            <option value="3">Past 3 days</option>
+                            <option value="7">Past week</option>
+                            <option value="30">Past month</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-lg me-3">
+                            <i class="fas fa-search me-2"></i>Search Jobs
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="resumeBasedSearch">
+                            <i class="fas fa-file-alt me-2"></i>Search Based on Resume
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Search Results -->
+        <div id="searchResults" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>
+                    <i class="fas fa-list me-2"></i>
+                    Search Results (<span id="resultsCount">0</span> jobs found)
+                </h5>
+                <div class="d-flex gap-2">
+                    <select class="form-select form-select-sm" id="sortBy" style="width: auto;">
+                        <option value="relevance">Sort by Relevance</option>
+                        <option value="date">Sort by Date</option>
+                        <option value="salary">Sort by Salary</option>
+                        <option value="company">Sort by Company</option>
+                    </select>
+                    <button class="btn btn-outline-primary btn-sm" id="toggleView">
+                        <i class="fas fa-th-list"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="jobsList"></div>
+            
+            <div class="text-center mt-4" id="loadMoreContainer" style="display: none;">
+                <button class="btn btn-primary load-more-btn" id="loadMoreJobs">
+                    <i class="fas fa-plus me-2"></i>Load More Jobs
+                </button>
+            </div>
+        </div>
+
+        <!-- No Results -->
+        <div id="noResults" style="display: none;">
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4>No jobs found</h4>
+                <p class="text-muted">Try adjusting your search criteria or keywords</p>
+                <button class="btn btn-primary" onclick="$('#keywords').focus()">
+                    <i class="fas fa-edit me-2"></i>Modify Search
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Details Modal -->
+<div class="modal fade" id="jobDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Job Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="jobDetailsContent">
+                <!-- Job details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="saveJobBtn">
+                    <i class="fas fa-bookmark me-2"></i>Save Job
+                </button>
+                <button type="button" class="btn btn-primary" id="applyJobBtn">
+                    <i class="fas fa-external-link-alt me-2"></i>Apply Now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Match Analysis Modal -->
+<div class="modal fade" id="matchAnalysisModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-line me-2"></i>Job Match Analysis
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="matchAnalysisContent">
+                <!-- Match analysis will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="prepareInterviewBtn">
+                    <i class="fas fa-microphone me-2"></i>Prepare Interview
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentSearchResults = [];
+let currentPage = 1;
+let selectedJob = null;
+
+$(document).ready(function() {
+    // Initialize job search
+    initializeJobSearch();
+    
+    // Search form submission
+    $('#jobSearchForm').submit(function(e) {
+        e.preventDefault();
+        performJobSearch();
+    });
+    
+    // Resume-based search
+    $('#resumeBasedSearch').click(function() {
+        performResumeBasedSearch();
+    });
+    
+    // Sort change
+    $('#sortBy').change(function() {
+        sortJobResults($(this).val());
+    });
+    
+    // Load more jobs
+    $('#loadMoreJobs').click(function() {
+        loadMoreJobs();
+    });
+    
+    // Modal handlers
+    $('#saveJobBtn').click(function() {
+        saveJob(selectedJob);
+    });
+    
+    $('#applyJobBtn').click(function() {
+        if (selectedJob && selectedJob.apply_url) {
+            window.open(selectedJob.apply_url, '_blank');
+        }
+    });
+    
+    $('#prepareInterviewBtn').click(function() {
+        // Redirect to interview prep with job context
+        window.location.href = '/interview_prep?job_id=' + selectedJob.id;
+    });
+});
+
+function initializeJobSearch() {
+    // Check if there's a resume loaded
+    $.ajax({
+        url: '/api/system_status',
+        type: 'GET',
+        success: function(data) {
+            if (data.success && data.status.resume_loaded) {
+                $('#resumeBasedSearch').prop('disabled', false);
+            } else {
+                $('#resumeBasedSearch').prop('disabled', true)
+                    .attr('title', 'Please upload a resume first');
+            }
+        }
+    });
+}
+
+function performJobSearch() {
+    const searchData = {
+        keywords: $('#keywords').val().trim(),
+        location: $('#location').val().trim(),
+        job_type: $('#jobType').val(),
+        experience_level: $('#experienceLevel').val(),
+        salary_range: $('#salaryRange').val(),
+        date_posted: $('#datePosted').val()
+    };
+    
+    if (!searchData.keywords) {
+        showToast('Warning', 'Please enter job keywords or title.', 'warning');
+        return;
+    }
+    
+    showLoading('Searching for jobs...');
+    
+    $.ajax({
+        url: '/api/search_jobs',
+        type: 'POST',
+        data: JSON.stringify(searchData),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                currentSearchResults = data.jobs;
+                displaySearchResults(data.jobs);
+                showToast('Success', `Found ${data.total_count} jobs!`, 'success');
+            } else {
+                showToast('Error', data.error || 'Search failed.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Search failed. Please try again.', 'error');
+        }
+    });
+}
+
+function performResumeBasedSearch() {
+    showLoading('Searching for jobs based on your resume...');
+    
+    $.ajax({
+        url: '/api/search_jobs',
+        type: 'POST',
+        data: JSON.stringify({
+            resume_based: true,
+            location: $('#location').val().trim() || 'Remote'
+        }),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                currentSearchResults = data.jobs;
+                displaySearchResults(data.jobs);
+                showToast('Success', `Found ${data.total_count} jobs matching your resume!`, 'success');
+            } else {
+                showToast('Error', data.error || 'Resume-based search failed.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Resume-based search failed. Please try again.', 'error');
+        }
+    });
+}
+
+function displaySearchResults(jobs) {
+    const jobsList = $('#jobsList');
+    jobsList.empty();
+    
+    if (jobs.length === 0) {
+        $('#searchResults').hide();
+        $('#noResults').show();
+        return;
+    }
+    
+    $('#noResults').hide();
+    $('#searchResults').show();
+    $('#resultsCount').text(jobs.length);
+    
+    jobs.forEach(job => {
+        const jobCard = createJobCard(job);
+        jobsList.append(jobCard);
+    });
+    
+    // Add animation
+    $('.job-card').addClass('fade-in');
+}
+
+function createJobCard(job) {
+    const salaryText = job.salary ? `$${job.salary}` : 'Salary not specified';
+    const locationText = job.location || 'Location not specified';
+    const companyText = job.company || 'Company not specified';
+    const descriptionText = job.description ? 
+        job.description.substring(0, 200) + '...' : 
+        'No description available';
+    
+    return `
+        <div class="job-card" data-job-id="${job.id || ''}">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="job-title">${job.title}</div>
+                    <div class="job-company">${companyText}</div>
+                    <div class="job-meta">
+                        <div class="job-meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${locationText}</span>
+                        </div>
+                        <div class="job-meta-item">
+                            <i class="fas fa-dollar-sign"></i>
+                            <span>${salaryText}</span>
+                        </div>
+                        <div class="job-meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>${job.date_posted || 'Recently posted'}</span>
+                        </div>
+                        ${job.job_type ? `
+                        <div class="job-meta-item">
+                            <i class="fas fa-briefcase"></i>
+                            <span>${job.job_type}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="job-description">${descriptionText}</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="job-actions">
+                        <button class="btn btn-primary btn-sm" onclick="viewJobDetails(${JSON.stringify(job).replace(/"/g, '&quot;')})">
+                            <i class="fas fa-eye me-2"></i>View Details
+                        </button>
+                        <button class="btn btn-success btn-sm" onclick="analyzeJobMatch(${JSON.stringify(job).replace(/"/g, '&quot;')})">
+                            <i class="fas fa-chart-line me-2"></i>Match Analysis
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="saveJob(${JSON.stringify(job).replace(/"/g, '&quot;')})">
+                            <i class="fas fa-bookmark me-2"></i>Save
+                        </button>
+                        ${job.apply_url ? `
+                        <a href="${job.apply_url}" target="_blank" class="btn btn-warning btn-sm">
+                            <i class="fas fa-external-link-alt me-2"></i>Apply Now
+                        </a>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function viewJobDetails(job) {
+    selectedJob = job;
+    
+    const modalContent = `
+        <div class="row">
+            <div class="col-12">
+                <h4>${job.title}</h4>
+                <h5 class="text-primary">${job.company}</h5>
+                <div class="job-meta mb-3">
+                    <div class="job-meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${job.location || 'Location not specified'}</span>
+                    </div>
+                    <div class="job-meta-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>${job.salary ? `$${job.salary}` : 'Salary not specified'}</span>
+                    </div>
+                    <div class="job-meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>${job.date_posted || 'Recently posted'}</span>
+                    </div>
+                </div>
+                <div class="job-description">
+                    <h6>Job Description</h6>
+                    <p>${job.description || 'No description available'}</p>
+                </div>
+                ${job.requirements ? `
+                <div class="job-requirements">
+                    <h6>Requirements</h6>
+                    <p>${job.requirements}</p>
+                </div>
+                ` : ''}
+                ${job.benefits ? `
+                <div class="job-benefits">
+                    <h6>Benefits</h6>
+                    <p>${job.benefits}</p>
+                </div>
+                ` : ''}
+            </div>
+        </div>
+    `;
+    
+    $('#jobDetailsContent').html(modalContent);
+    $('#jobDetailsModal').modal('show');
+}
+
+function analyzeJobMatch(job) {
+    selectedJob = job;
+    
+    showLoading('Analyzing job match...');
+    
+    $.ajax({
+        url: '/api/analyze_job_match',
+        type: 'POST',
+        data: JSON.stringify({
+            job_data: job
+        }),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success && data.analysis) {
+                displayMatchAnalysis(data.analysis);
+                $('#matchAnalysisModal').modal('show');
+            } else {
+                showToast('Error', data.error || 'Match analysis failed.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Match analysis failed. Please try again.', 'error');
+        }
+    });
+}
+
+function displayMatchAnalysis(analysis) {
+    let content = '<div class="match-analysis">';
+    
+    // Display detailed match analysis
+    if (analysis.detailed_match_analysis) {
+        content += `
+            <div class="analysis-section mb-4">
+                <h6><i class="fas fa-chart-line me-2"></i>Detailed Match Analysis</h6>
+                <div class="alert alert-info">
+                    <small class="text-muted">Analyzed by: ${analysis.detailed_match_analysis.model_used}</small>
+                </div>
+                <pre style="white-space: pre-wrap; font-size: 0.9em;">${analysis.detailed_match_analysis.content}</pre>
+            </div>
+        `;
+    }
+    
+    // Display application strategy
+    if (analysis.application_strategy) {
+        content += `
+            <div class="analysis-section mb-4">
+                <h6><i class="fas fa-lightbulb me-2"></i>Application Strategy</h6>
+                <div class="alert alert-success">
+                    <small class="text-muted">Analyzed by: ${analysis.application_strategy.model_used}</small>
+                </div>
+                <pre style="white-space: pre-wrap; font-size: 0.9em;">${analysis.application_strategy.content}</pre>
+            </div>
+        `;
+    }
+    
+    // Display quick compatibility
+    if (analysis.quick_compatibility) {
+        content += `
+            <div class="analysis-section mb-4">
+                <h6><i class="fas fa-tachometer-alt me-2"></i>Quick Compatibility</h6>
+                <div class="alert alert-warning">
+                    <small class="text-muted">Analyzed by: ${analysis.quick_compatibility.model_used}</small>
+                </div>
+                <pre style="white-space: pre-wrap; font-size: 0.9em;">${analysis.quick_compatibility.content}</pre>
+            </div>
+        `;
+    }
+    
+    content += '</div>';
+    
+    $('#matchAnalysisContent').html(content);
+}
+
+function saveJob(job) {
+    showLoading('Saving job...');
+    
+    $.ajax({
+        url: '/api/save_job',
+        type: 'POST',
+        data: JSON.stringify({
+            job_data: job
+        }),
+        contentType: 'application/json',
+        success: function(data) {
+            hideLoading();
+            if (data.success) {
+                showToast('Success', 'Job saved successfully!', 'success');
+                $('#jobDetailsModal').modal('hide');
+            } else {
+                showToast('Error', data.error || 'Failed to save job.', 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading();
+            showToast('Error', 'Failed to save job. Please try again.', 'error');
+        }
+    });
+}
+
+function sortJobResults(sortBy) {
+    let sortedJobs = [...currentSearchResults];
+    
+    switch (sortBy) {
+        case 'date':
+            sortedJobs.sort((a, b) => new Date(b.date_posted) - new Date(a.date_posted));
+            break;
+        case 'salary':
+            sortedJobs.sort((a, b) => (b.salary || 0) - (a.salary || 0));
+            break;
+        case 'company':
+            sortedJobs.sort((a, b) => (a.company || '').localeCompare(b.company || ''));
+            break;
+        default:
+            // Keep original order (relevance)
+            break;
+    }
+    
+    displaySearchResults(sortedJobs);
+}
+
+function loadMoreJobs() {
+    // This would typically load more results from the server
+    // For now, just show a message
+    showToast('Info', 'No more jobs to load.', 'info');
+}
+</script>
+{% endblock %}
